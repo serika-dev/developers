@@ -140,21 +140,21 @@ export const DOCS: Record<string, Doc> = {
     body: (
       <>
         <h2 id="plan">Your plan</h2>
-        <p>By default, a request with your key uses the same allowance as your chats, calls and images on serika.dev. There are two limits: one for a 5-hour window, one for the week. The <Link href="/dashboard/billing">Usage and billing</Link> page shows both.</p>
+        <p>By default, a request with your key uses the same allowance as your chats, calls and images on serika.dev. There is a limit for the week and, on most plans, one for a 5-hour window. The <Link href="/dashboard/billing">Usage and billing</Link> page shows both.</p>
         <Table
           caption="Plan allowances"
           head={["Plan", "Per week", "Per 5 hours", "Included"]}
           rows={[
-            ["Free", "10K", "5K", "Free chat models"],
+            ["Free", "100K", "20K", "Free chat models"],
             ["Serika Mini", "1.4M", "280K", "All chat models, images"],
             ["Serika Lite", "2.5M", "500K", "All chat models, images"],
             ["Serika+", "8M", "1.6M", "All chat models, images"],
             ["Serika+ AI", "16M", "3.2M", "All chat models, images"],
             ["Serika+ AI Extra", "24M", "4.8M", "All chat models, images"],
             ["Serika+ AI Boost", "40M", "8M", "All chat models, images"],
-            ["Serika+ AI Pro", "80M", "16M", "All chat models, images"],
-            ["Serika+ AI Max", "160M", "32M", "All chat models, images"],
-            ["Serika+ AI Ultra", "400M", "80M", "All chat models, images"],
+            ["Serika+ AI Pro", "80M", "No limit", "All chat models, images"],
+            ["Serika+ AI Max", "160M", "No limit", "All chat models, images"],
+            ["Serika+ AI Ultra", "400M", "No limit", "All chat models, images"],
           ]}
         />
         <ul>
