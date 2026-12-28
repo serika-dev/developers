@@ -1,0 +1,1849 @@
+{
+  "scopes": [
+    {
+      "id": "stories",
+      "description": "Create, read, edit, publish and delete your stories"
+    },
+    {
+      "id": "play",
+      "description": "Read and steer your story chats (state, goals, director note)"
+    },
+    {
+      "id": "characters",
+      "description": "Create, read, edit, publish and delete your characters"
+    },
+    {
+      "id": "personas",
+      "description": "Create, read, edit and delete your personas"
+    },
+    {
+      "id": "chats",
+      "description": "Read your chats, and edit their titles and memories"
+    },
+    {
+      "id": "images",
+      "description": "Make images with your plan's usage, and see, share and delete the ones in your gallery"
+    },
+    {
+      "id": "voices",
+      "description": "Find voices and choose the voice of your characters"
+    },
+    {
+      "id": "generate",
+      "description": "Try out characters, using your plan's usage"
+    },
+    {
+      "id": "account",
+      "description": "See your plan and how much usage is left"
+    }
+  ],
+  "permissions": [
+    {
+      "id": "text_generation",
+      "description": "Write text and try out characters",
+      "scopes": [
+        "generate"
+      ]
+    },
+    {
+      "id": "image_generation",
+      "description": "Make images, and see, share and delete the ones in your gallery",
+      "scopes": [
+        "images"
+      ]
+    },
+    {
+      "id": "character_info",
+      "description": "Read characters",
+      "scopes": [
+        "characters:read"
+      ]
+    },
+    {
+      "id": "user_info",
+      "description": "Read your plan and usage",
+      "scopes": [
+        "account"
+      ]
+    },
+    {
+      "id": "unlinked_image_generation",
+      "description": "Make images that are not saved to your gallery",
+      "scopes": []
+    },
+    {
+      "id": "characters",
+      "description": "Create, edit, publish and delete your characters",
+      "scopes": [
+        "characters"
+      ]
+    },
+    {
+      "id": "stories",
+      "description": "Create, edit, publish and delete your stories, and steer story chats",
+      "scopes": [
+        "stories",
+        "play"
+      ]
+    },
+    {
+      "id": "personas",
+      "description": "Create, read, edit and delete your personas",
+      "scopes": [
+        "personas"
+      ]
+    },
+    {
+      "id": "chats",
+      "description": "Read your chats and edit their titles and memories",
+      "scopes": [
+        "chats"
+      ]
+    },
+    {
+      "id": "voices",
+      "description": "Find voices and set the voice of your characters",
+      "scopes": [
+        "voices"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "characters",
+      "title": "Characters",
+      "tools": [
+        {
+          "name": "character_guide",
+          "title": "How to write a character",
+          "description": "What a Serika character is made of, the limits of each field and how to write one that sounds like someone. Read this before creating or rewriting a character.",
+          "scopes": [],
+          "readOnly": true,
+          "confirms": false,
+          "params": []
+        },
+        {
+          "name": "list_characters",
+          "title": "List characters",
+          "description": "Your own characters (default), or public ones with mine: false. Search matches names and descriptions; tag matches one tag exactly.",
+          "scopes": [
+            "characters",
+            "characters:read"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": [
+            {
+              "name": "mine",
+              "type": "boolean",
+              "required": false,
+              "description": "Only your own (default true)"
+            },
+            {
+              "name": "search",
+              "type": "string",
+              "required": false,
+              "description": "Text to search"
+            },
+            {
+              "name": "tag",
+              "type": "string",
+              "required": false,
+              "description": "One tag"
+            },
+            {
+              "name": "sort",
+              "type": "\"popular\" | \"recent\"",
+              "required": false,
+              "description": "Order (default recent for your own, popular otherwise)"
+            },
+            {
+              "name": "page",
+              "type": "integer",
+              "required": false,
+              "description": "Page, from 1"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "description": "Per page (≤50)"
+            }
+          ]
+        },
+        {
+          "name": "get_character",
+          "title": "Get a character",
+          "description": "One character. Your own come with everything you wrote (prompt, examples, appearance); for other people's public characters you get what visitors see.",
+          "scopes": [
+            "characters",
+            "characters:read"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": [
+            {
+              "name": "characterId",
+              "type": "string",
+              "required": true,
+              "description": "Character id"
+            }
+          ]
+        },
+        {
+          "name": "create_character",
+          "title": "Create a character",
+          "description": "Save a new character (see character_guide). It starts private; publish it with set_character_visibility. Try the draft with test_character first.",
+          "scopes": [
+            "characters"
+          ],
+          "readOnly": false,
+          "confirms": false,
+          "params": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "description": "Their name, ≤60 characters"
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "required": true,
+              "description": "Who they are, written to the model, ≤8000 characters. See character_guide."
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "description": "Tagline on cards, ≤500 characters"
+            },
+            {
+              "name": "starterMessage",
+              "type": "string",
+              "required": false,
+              "description": "First message of every chat, ≤4000 characters"
+            },
+            {
+              "name": "examples",
+              "type": "object[]",
+              "required": false,
+              "description": "[{ user, reply }] up to 6"
+            },
+            {
+              "name": "tags",
+              "type": "string[]",
+              "required": false,
+              "description": "Up to 10 tags"
+            },
+            {
+              "name": "franchise",
+              "type": "string",
+              "required": false,
+              "description": "Series or game they come from"
+            },
+            {
+              "name": "isNSFW",
+              "type": "boolean",
+              "required": false,
+              "description": "Adult content"
+            },
+            {
+              "name": "avatar",
+              "type": "string",
+              "required": false,
+              "description": "Public https image address"
+            },
+            {
+              "name": "appearanceTags",
+              "type": "string[]",
+              "required": false,
+              "description": "How they look, up to 50 short tags"
+            },
+            {
+              "name": "imageGenDescription",
+              "type": "string",
+              "required": false,
+              "description": "How they look in one or two sentences, for images"
+            },
+            {
+              "name": "allowForking",
+              "type": "boolean",
+              "required": false,
+              "description": "Let others copy the character"
+            }
+          ]
+        },
+        {
+          "name": "update_character",
+          "title": "Update a character",
+          "description": "Change fields of one of your characters. Only the fields given change; lists (examples, tags) are replaced whole.",
+          "scopes": [
+            "characters"
+          ],
+          "readOnly": false,
+          "confirms": false,
+          "params": [
+            {
+              "name": "characterId",
+              "type": "string",
+              "required": true,
+              "description": "Character id"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "description": "Their name, ≤60 characters"
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "required": false,
+              "description": "Who they are, written to the model, ≤8000 characters. See character_guide."
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "description": "Tagline on cards, ≤500 characters"
+            },
+            {
+              "name": "starterMessage",
+              "type": "string",
+              "required": false,
+              "description": "First message of every chat, ≤4000 characters"
+            },
+            {
+              "name": "examples",
+              "type": "object[]",
+              "required": false,
+              "description": "[{ user, reply }] up to 6"
+            },
+            {
+              "name": "tags",
+              "type": "string[]",
+              "required": false,
+              "description": "Up to 10 tags"
+            },
+            {
+              "name": "franchise",
+              "type": "string",
+              "required": false,
+              "description": "Series or game they come from"
+            },
+            {
+              "name": "isNSFW",
+              "type": "boolean",
+              "required": false,
+              "description": "Adult content"
+            },
+            {
+              "name": "avatar",
+              "type": "string",
+              "required": false,
+              "description": "Public https image address"
+            },
+            {
+              "name": "appearanceTags",
+              "type": "string[]",
+              "required": false,
+              "description": "How they look, up to 50 short tags"
+            },
+            {
+              "name": "imageGenDescription",
+              "type": "string",
+              "required": false,
+              "description": "How they look in one or two sentences, for images"
+            },
+            {
+              "name": "allowForking",
+              "type": "boolean",
+              "required": false,
+              "description": "Let others copy the character"
+            }
+          ]
+        },
+        {
+          "name": "set_character_visibility",
+          "title": "Publish or unpublish a character",
+          "description": "Make one of your characters public (anyone can find and chat with them) or private. Two steps: without confirm it shows what will happen and anything still missing; call again with confirm: true once the user has agreed.",
+          "scopes": [
+            "characters"
+          ],
+          "readOnly": false,
+          "confirms": true,
+          "params": [
+            {
+              "name": "characterId",
+              "type": "string",
+              "required": true,
+              "description": "Character id"
+            },
+            {
+              "name": "isPublic",
+              "type": "boolean",
+              "required": true,
+              "description": "true to publish, false to make private"
+            },
+            {
+              "name": "confirm",
+              "type": "boolean",
+              "required": false,
+              "description": "Apply the change"
+            }
+          ]
+        },
+        {
+          "name": "fork_character",
+          "title": "Copy a character",
+          "description": "Make your own private copy of someone's public character, when its creator allows copies.",
+          "scopes": [
+            "characters"
+          ],
+          "readOnly": false,
+          "confirms": false,
+          "params": [
+            {
+              "name": "characterId",
+              "type": "string",
+              "required": true,
+              "description": "Character id"
+            }
+          ]
+        },
+        {
+          "name": "delete_character",
+          "title": "Delete a character",
+          "description": "Delete one of your characters for good, along with every chat anyone has had with them. Two steps: without confirm it only says what would be deleted.",
+          "scopes": [
+            "characters"
+          ],
+          "readOnly": false,
+          "confirms": true,
+          "params": [
+            {
+              "name": "characterId",
+              "type": "string",
+              "required": true,
+              "description": "Character id"
+            },
+            {
+              "name": "confirm",
+              "type": "boolean",
+              "required": false,
+              "description": "Really delete"
+            }
+          ]
+        },
+        {
+          "name": "test_character",
+          "title": "Try a character out",
+          "description": "Hear how a character answers, without starting a chat. Give a characterId or an unsaved draft, and the conversation so far. Uses the account's Serika usage, like any chat message.",
+          "scopes": [
+            "generate"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": [
+            {
+              "name": "characterId",
+              "type": "string",
+              "required": false,
+              "description": "A saved character"
+            },
+            {
+              "name": "draft",
+              "type": "object",
+              "required": false,
+              "description": "Or an unsaved character"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "required": false,
+              "description": "What the user says (or use messages)"
+            },
+            {
+              "name": "messages",
+              "type": "object[]",
+              "required": false,
+              "description": "[{ role: \"user\"|\"character\", content }] up to 20, ending with the user"
+            },
+            {
+              "name": "model",
+              "type": "string",
+              "required": false,
+              "description": "Model id (see list_models). Default: a model your plan includes."
+            }
+          ]
+        }
+      ],
+      "prompts": [
+        {
+          "name": "craft_character",
+          "description": "Write a character from an idea, try them out and save them to Serika."
+        }
+      ]
+    },
+    {
+      "id": "stories",
+      "title": "Stories and story chats",
+      "tools": [
+        {
+          "name": "story_guide",
+          "title": "How Serika stories work",
+          "description": "The full reference for building a story: every field, the condition language, effects, what the narrator writes and craft tips. Read this first.",
+          "scopes": [],
+          "readOnly": true,
+          "confirms": false,
+          "params": []
+        },
+        {
+          "name": "list_stories",
+          "title": "List stories",
+          "description": "Your stories (default), or public stories with mine: false. Search matches titles and descriptions.",
+          "scopes": [
+            "stories"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": [
+            {
+              "name": "mine",
+              "type": "boolean",
+              "required": false,
+              "description": "Only your own (default true)"
+            },
+            {
+              "name": "search",
+              "type": "string",
+              "required": false,
+              "description": "Text to search"
+            },
+            {
+              "name": "storiesOnly",
+              "type": "boolean",
+              "required": false,
+              "description": "Leave out plain scenarios"
+            },
+            {
+              "name": "page",
+              "type": "integer",
+              "required": false,
+              "description": "Page, from 1"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "description": "Per page (≤50)"
+            }
+          ]
+        },
+        {
+          "name": "get_story",
+          "title": "Get a story",
+          "description": "Everything in one story: premise, cast, openings and all rules. Public stories can be read by anyone; private ones only by their creator.",
+          "scopes": [
+            "stories"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": [
+            {
+              "name": "storyId",
+              "type": "string",
+              "required": true,
+              "description": "Story id"
+            }
+          ]
+        },
+        {
+          "name": "search_characters",
+          "title": "Find characters to cast",
+          "description": "Find characters for a story cast: your own (mine: true) or public ones by name. Returns ids for the cast field and each portrait (avatar), ready for status panel cast cards.",
+          "scopes": [
+            "stories"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": [
+            {
+              "name": "query",
+              "type": "string",
+              "required": false,
+              "description": "Name or words to search"
+            },
+            {
+              "name": "mine",
+              "type": "boolean",
+              "required": false,
+              "description": "Only your own characters"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "description": "Max results (≤25)"
+            }
+          ]
+        },
+        {
+          "name": "validate_story",
+          "title": "Check a story",
+          "description": "Check a story definition without saving it: errors (must fix), warnings (likely mistakes such as conditions naming stats that don't exist) and the cleaned-up result with generated ids.",
+          "scopes": [],
+          "readOnly": true,
+          "confirms": false,
+          "params": [
+            {
+              "name": "story",
+              "type": "object",
+              "required": true,
+              "description": "The story fields to check"
+            }
+          ]
+        },
+        {
+          "name": "check_condition",
+          "title": "Try a condition",
+          "description": "Compile a condition and evaluate it against a sample state, e.g. { vars: { trust: 60 }, inventory: [\"Key\"], goals: { find_key: \"done\" }, turn: 3 }.",
+          "scopes": [],
+          "readOnly": true,
+          "confirms": false,
+          "params": [
+            {
+              "name": "condition",
+              "type": "string",
+              "required": true,
+              "description": "The condition"
+            },
+            {
+              "name": "state",
+              "type": "object",
+              "required": false,
+              "description": "Sample story state"
+            }
+          ]
+        },
+        {
+          "name": "create_story",
+          "title": "Create a story",
+          "description": "Create a new story from a full definition (see story_guide). It is saved private; publish it with set_story_visibility once the player-facing parts are ready. Returns the id, the link and any warnings.",
+          "scopes": [
+            "stories"
+          ],
+          "readOnly": false,
+          "confirms": false,
+          "params": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "description": "3-100 characters"
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "description": "Store-page blurb, ≤500 characters"
+            },
+            {
+              "name": "content",
+              "type": "string",
+              "required": false,
+              "description": "Premise / setup, ≤4000 characters. {{char}} and {{user}} are filled in."
+            },
+            {
+              "name": "category",
+              "type": "\"romance\" | \"adventure\" | \"fantasy\" | \"scifi\" | \"slice_of_life\" | \"drama\" | \"horror\" | \"comedy\" | \"mystery\" | \"action\" | \"other\"",
+              "required": false,
+              "description": "Category"
+            },
+            {
+              "name": "tags",
+              "type": "string[]",
+              "required": false,
+              "description": "Up to 10 tags"
+            },
+            {
+              "name": "isNSFW",
+              "type": "boolean",
+              "required": false,
+              "description": "Adult story"
+            },
+            {
+              "name": "cast",
+              "type": "object[]",
+              "required": false,
+              "description": "[{ characterId, role, inScene? }] up to 30"
+            },
+            {
+              "name": "openings",
+              "type": "object[]",
+              "required": false,
+              "description": "[{ title, text, act? }] up to 6"
+            },
+            {
+              "name": "creatorNote",
+              "type": "string",
+              "required": false,
+              "description": "Guidance the narrator always follows, ≤1000"
+            },
+            {
+              "name": "vars",
+              "type": "object[]",
+              "required": false,
+              "description": "Stats: [{ key, label, min, max, initial, description?, hidden?, rule?, random? }]"
+            },
+            {
+              "name": "flags",
+              "type": "object[]",
+              "required": false,
+              "description": "Flags: [{ key, label, type: bool|text, initial, description?, hidden?, rule?, random? }]"
+            },
+            {
+              "name": "goals",
+              "type": "object[]",
+              "required": false,
+              "description": "Goals: [{ id, title, description?, icon?, hidden?, hint?, optional?, activateWhen?, completeWhen?, failWhen?, reward? }]"
+            },
+            {
+              "name": "acts",
+              "type": "object[]",
+              "required": false,
+              "description": "Acts in order: [{ id, title, summary?, enterWhen? }]"
+            },
+            {
+              "name": "triggers",
+              "type": "object[]",
+              "required": false,
+              "description": "Events: [{ id, title?, when, once?, narration?, hidden?, effects? }]"
+            },
+            {
+              "name": "endings",
+              "type": "object[]",
+              "required": false,
+              "description": "Endings: [{ title, condition?, when?, text?, tone? }]"
+            },
+            {
+              "name": "lore",
+              "type": "object[]",
+              "required": false,
+              "description": "Lore: [{ keyword?, text, always?, when?, priority? }]"
+            },
+            {
+              "name": "presets",
+              "type": "object[]",
+              "required": false,
+              "description": "Tone presets: [{ id, emoji?, title, description?, prompt, on? }]"
+            },
+            {
+              "name": "choiceDirections",
+              "type": "string[]",
+              "required": false,
+              "description": "Up to 3 directions for suggested choices"
+            },
+            {
+              "name": "startItems",
+              "type": "string[]",
+              "required": false,
+              "description": "Starting inventory"
+            },
+            {
+              "name": "notes",
+              "type": "object[]",
+              "required": false,
+              "description": "Notes the narrator rewrites as the story goes (a diary, rumours, a case file): [{ key, label, rule?, initial?, hidden? }]"
+            },
+            {
+              "name": "playOptions",
+              "type": "object",
+              "required": false,
+              "description": "How the story is played: { display?: \"vn\"|\"novel\"|\"bubbles\" (default view; vn = light novel), storyBar?: false (hide the stats strip), locks?: { goals, items, flags, stats, notes, reset } (true = players can't change it), scenes?: [{ name?, image, when? }] (light-novel backgrounds; first match wins), sprites?: [{ characterId, image }] (light-novel standing images) }. See story_guide."
+            },
+            {
+              "name": "statusPanel",
+              "type": "object",
+              "required": false,
+              "description": "The player's status panel: { title?, theme?, accent?, banner?, header?, tabs: [{ title, icon?, showWhen?, blocks: [...] }] }. See story_guide, \"Status panel\". null removes it (players then get an automatic panel)."
+            }
+          ]
+        },
+        {
+          "name": "update_story",
+          "title": "Update a story",
+          "description": "Change fields of one of your stories. Only the fields given change; a list field (goals, acts, …) given here replaces the whole list. For one item use patch_story.",
+          "scopes": [
+            "stories"
+          ],
+          "readOnly": false,
+          "confirms": false,
+          "params": [
+            {
+              "name": "storyId",
+              "type": "string",
+              "required": true,
+              "description": "Story id"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "description": "3-100 characters"
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "description": "Store-page blurb, ≤500 characters"
+            },
+            {
+              "name": "content",
+              "type": "string",
+              "required": false,
+              "description": "Premise / setup, ≤4000 characters. {{char}} and {{user}} are filled in."
+            },
+            {
+              "name": "category",
+              "type": "\"romance\" | \"adventure\" | \"fantasy\" | \"scifi\" | \"slice_of_life\" | \"drama\" | \"horror\" | \"comedy\" | \"mystery\" | \"action\" | \"other\"",
+              "required": false,
+              "description": "Category"
+            },
+            {
+              "name": "tags",
+              "type": "string[]",
+              "required": false,
+              "description": "Up to 10 tags"
+            },
+            {
+              "name": "isNSFW",
+              "type": "boolean",
+              "required": false,
+              "description": "Adult story"
+            },
+            {
+              "name": "cast",
+              "type": "object[]",
+              "required": false,
+              "description": "[{ characterId, role, inScene? }] up to 30"
+            },
+            {
+              "name": "openings",
+              "type": "object[]",
+              "required": false,
+              "description": "[{ title, text, act? }] up to 6"
+            },
+            {
+              "name": "creatorNote",
+              "type": "string",
+              "required": false,
+              "description": "Guidance the narrator always follows, ≤1000"
+            },
+            {
+              "name": "vars",
+              "type": "object[]",
+              "required": false,
+              "description": "Stats: [{ key, label, min, max, initial, description?, hidden?, rule?, random? }]"
+            },
+            {
+              "name": "flags",
+              "type": "object[]",
+              "required": false,
+              "description": "Flags: [{ key, label, type: bool|text, initial, description?, hidden?, rule?, random? }]"
+            },
+            {
+              "name": "goals",
+              "type": "object[]",
+              "required": false,
+              "description": "Goals: [{ id, title, description?, icon?, hidden?, hint?, optional?, activateWhen?, completeWhen?, failWhen?, reward? }]"
+            },
+            {
+              "name": "acts",
+              "type": "object[]",
+              "required": false,
+              "description": "Acts in order: [{ id, title, summary?, enterWhen? }]"
+            },
+            {
+              "name": "triggers",
+              "type": "object[]",
+              "required": false,
+              "description": "Events: [{ id, title?, when, once?, narration?, hidden?, effects? }]"
+            },
+            {
+              "name": "endings",
+              "type": "object[]",
+              "required": false,
+              "description": "Endings: [{ title, condition?, when?, text?, tone? }]"
+            },
+            {
+              "name": "lore",
+              "type": "object[]",
+              "required": false,
+              "description": "Lore: [{ keyword?, text, always?, when?, priority? }]"
+            },
+            {
+              "name": "presets",
+              "type": "object[]",
+              "required": false,
+              "description": "Tone presets: [{ id, emoji?, title, description?, prompt, on? }]"
+            },
+            {
+              "name": "choiceDirections",
+              "type": "string[]",
+              "required": false,
+              "description": "Up to 3 directions for suggested choices"
+            },
+            {
+              "name": "startItems",
+              "type": "string[]",
+              "required": false,
+              "description": "Starting inventory"
+            },
+            {
+              "name": "notes",
+              "type": "object[]",
+              "required": false,
+              "description": "Notes the narrator rewrites as the story goes (a diary, rumours, a case file): [{ key, label, rule?, initial?, hidden? }]"
+            },
+            {
+              "name": "playOptions",
+              "type": "object",
+              "required": false,
+              "description": "How the story is played: { display?: \"vn\"|\"novel\"|\"bubbles\" (default view; vn = light novel), storyBar?: false (hide the stats strip), locks?: { goals, items, flags, stats, notes, reset } (true = players can't change it), scenes?: [{ name?, image, when? }] (light-novel backgrounds; first match wins), sprites?: [{ characterId, image }] (light-novel standing images) }. See story_guide."
+            },
+            {
+              "name": "statusPanel",
+              "type": "object",
+              "required": false,
+              "description": "The player's status panel: { title?, theme?, accent?, banner?, header?, tabs: [{ title, icon?, showWhen?, blocks: [...] }] }. See story_guide, \"Status panel\". null removes it (players then get an automatic panel)."
+            }
+          ]
+        },
+        {
+          "name": "patch_story",
+          "title": "Edit one part of a story",
+          "description": "Add, replace or remove one item in a list of a story (vars, flags, goals, acts, triggers, endings, lore, presets, openings, cast, startItems, choiceDirections, notes) without resending the rest. Items are matched by key (vars, flags), id (goals, acts, triggers, presets), title (endings, openings), keyword (lore) or characterId (cast).",
+          "scopes": [
+            "stories"
+          ],
+          "readOnly": false,
+          "confirms": false,
+          "params": [
+            {
+              "name": "storyId",
+              "type": "string",
+              "required": true,
+              "description": "Story id"
+            },
+            {
+              "name": "section",
+              "type": "\"vars\" | \"flags\" | \"goals\" | \"acts\" | \"triggers\" | \"endings\" | \"lore\" | \"presets\" | \"openings\" | \"cast\" | \"startItems\" | \"choiceDirections\" | \"notes\"",
+              "required": true,
+              "description": "Which list"
+            },
+            {
+              "name": "action",
+              "type": "\"add\" | \"replace\" | \"remove\" | \"move\"",
+              "required": true,
+              "description": "What to do"
+            },
+            {
+              "name": "match",
+              "type": "string",
+              "required": false,
+              "description": "Key / id / title of the item to replace, remove or move"
+            },
+            {
+              "name": "item",
+              "type": "any",
+              "required": false,
+              "description": "The item to add or put in place (object, or text for startItems / choiceDirections)"
+            },
+            {
+              "name": "position",
+              "type": "integer",
+              "required": false,
+              "description": "Index for add or move (default: end)"
+            }
+          ]
+        },
+        {
+          "name": "playtest_story",
+          "title": "Playtest a story",
+          "description": "Simulate a story turn by turn without chatting: each turn gives what the narrator would put in [State] and/or what was said (for mentioned()). Returns what the player sees after every turn (goals, stats, act, events, ending) and, with includePrompt, exactly what the narrator is told. Use a storyId or an unsaved story definition.",
+          "scopes": [],
+          "readOnly": true,
+          "confirms": false,
+          "params": [
+            {
+              "name": "storyId",
+              "type": "string",
+              "required": false,
+              "description": "A saved story (yours or public)"
+            },
+            {
+              "name": "story",
+              "type": "object",
+              "required": false,
+              "description": "Or an unsaved definition"
+            },
+            {
+              "name": "turns",
+              "type": "object[]",
+              "required": false,
+              "description": "[{ state?: {...[State] fields}, text?: \"what was said\" }] up to 40"
+            },
+            {
+              "name": "openingIndex",
+              "type": "integer",
+              "required": false,
+              "description": "Which opening to start from"
+            },
+            {
+              "name": "seed",
+              "type": "integer",
+              "required": false,
+              "description": "Seed for chance() and random stats, so runs repeat"
+            },
+            {
+              "name": "includePrompt",
+              "type": "boolean",
+              "required": false,
+              "description": "Also return the narrator's story notes after the last turn"
+            }
+          ]
+        },
+        {
+          "name": "set_story_visibility",
+          "title": "Publish or unpublish a story",
+          "description": "Make one of your stories public (anyone can find and play it) or private. Two steps: call without confirm to see what will happen and any problems, then again with confirm: true once the user has agreed.",
+          "scopes": [
+            "stories"
+          ],
+          "readOnly": false,
+          "confirms": true,
+          "params": [
+            {
+              "name": "storyId",
+              "type": "string",
+              "required": true,
+              "description": "Story id"
+            },
+            {
+              "name": "isPublic",
+              "type": "boolean",
+              "required": true,
+              "description": "true to publish, false to make private"
+            },
+            {
+              "name": "confirm",
+              "type": "boolean",
+              "required": false,
+              "description": "Apply the change"
+            }
+          ]
+        },
+        {
+          "name": "delete_story",
+          "title": "Delete a story",
+          "description": "Delete one of your stories for good. Chats already started keep working without its rules. Two steps: without confirm it only describes what will be deleted.",
+          "scopes": [
+            "stories"
+          ],
+          "readOnly": false,
+          "confirms": true,
+          "params": [
+            {
+              "name": "storyId",
+              "type": "string",
+              "required": true,
+              "description": "Story id"
+            },
+            {
+              "name": "confirm",
+              "type": "boolean",
+              "required": false,
+              "description": "Really delete"
+            }
+          ]
+        },
+        {
+          "name": "list_playthroughs",
+          "title": "List story chats",
+          "description": "Your story chats (1:1 and group), newest first, with how far each has come.",
+          "scopes": [
+            "play"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": [
+            {
+              "name": "storyId",
+              "type": "string",
+              "required": false,
+              "description": "Only chats of this story"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "description": "Max (≤30)"
+            }
+          ]
+        },
+        {
+          "name": "get_playthrough",
+          "title": "Read a story chat",
+          "description": "One story chat: the full story state (including hidden stats and secret goals), what the player sees, the director's note and the last messages.",
+          "scopes": [
+            "play"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": [
+            {
+              "name": "sessionId",
+              "type": "string",
+              "required": true,
+              "description": "Chat id"
+            },
+            {
+              "name": "kind",
+              "type": "\"chat\" | \"group\"",
+              "required": false,
+              "description": "chat or group"
+            },
+            {
+              "name": "messages",
+              "type": "integer",
+              "required": false,
+              "description": "How many recent messages (≤30, default 10)"
+            }
+          ]
+        },
+        {
+          "name": "edit_playthrough",
+          "title": "Change a story chat's state",
+          "description": "Act as game master on one of your story chats: change goals, flags, stats, items, the act or presets. ops: [{ op: \"addGoal\" | \"setGoal\" | \"removeGoal\" | \"editGoal\" | \"setFlag\" | \"setVar\" | \"addItem\" | \"removeItem\" | \"setAct\" | \"clearEnding\" | \"setPreset\" | \"setNote\" | \"reset\", ... }] e.g. { op: \"addGoal\", title }, { op: \"setGoal\", id, status }, { op: \"setFlag\", key, value }, { op: \"setVar\", key, value }, { op: \"addItem\", item }, { op: \"setAct\", id }, { op: \"setPreset\", id, on }, { op: \"setNote\", key, value }. The engine then settles, so an edit can unlock goals or set off events.",
+          "scopes": [
+            "play"
+          ],
+          "readOnly": false,
+          "confirms": false,
+          "params": [
+            {
+              "name": "sessionId",
+              "type": "string",
+              "required": true,
+              "description": "Chat id"
+            },
+            {
+              "name": "kind",
+              "type": "\"chat\" | \"group\"",
+              "required": false,
+              "description": "chat or group"
+            },
+            {
+              "name": "ops",
+              "type": "object[]",
+              "required": true,
+              "description": "Changes, applied in order (≤20)"
+            }
+          ]
+        },
+        {
+          "name": "set_director_note",
+          "title": "Steer a story chat",
+          "description": "Set the hidden director's note of one of your story chats: the narrator follows it every turn and never mentions it (pacing, a twist to set up, tone). An empty note clears it.",
+          "scopes": [
+            "play"
+          ],
+          "readOnly": false,
+          "confirms": false,
+          "params": [
+            {
+              "name": "sessionId",
+              "type": "string",
+              "required": true,
+              "description": "Chat id"
+            },
+            {
+              "name": "kind",
+              "type": "\"chat\" | \"group\"",
+              "required": false,
+              "description": "chat or group"
+            },
+            {
+              "name": "note",
+              "type": "string",
+              "required": true,
+              "description": "The note, ≤1000 characters"
+            }
+          ]
+        }
+      ],
+      "prompts": [
+        {
+          "name": "craft_story",
+          "description": "Design a complete interactive story from an idea and save it to Serika."
+        },
+        {
+          "name": "game_master",
+          "description": "Review one of your story chats and steer it."
+        }
+      ]
+    },
+    {
+      "id": "chats",
+      "title": "Chats",
+      "tools": [
+        {
+          "name": "list_chats",
+          "title": "List chats",
+          "description": "Your one-to-one chats, newest first. Filter by character or by words in the title.",
+          "scopes": [
+            "chats"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": [
+            {
+              "name": "characterId",
+              "type": "string",
+              "required": false,
+              "description": "Only chats with this character"
+            },
+            {
+              "name": "search",
+              "type": "string",
+              "required": false,
+              "description": "Words in the title"
+            },
+            {
+              "name": "page",
+              "type": "integer",
+              "required": false,
+              "description": "Page, from 1"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "description": "Per page (≤50)"
+            }
+          ]
+        },
+        {
+          "name": "get_chat",
+          "title": "Read a chat",
+          "description": "One chat: its recent messages and what the character remembers.",
+          "scopes": [
+            "chats"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": [
+            {
+              "name": "chatId",
+              "type": "string",
+              "required": true,
+              "description": "Chat id"
+            },
+            {
+              "name": "messages",
+              "type": "integer",
+              "required": false,
+              "description": "How many recent messages (≤50, default 20)"
+            }
+          ]
+        },
+        {
+          "name": "rename_chat",
+          "title": "Rename a chat",
+          "description": "Give one of your chats a new title.",
+          "scopes": [
+            "chats"
+          ],
+          "readOnly": false,
+          "confirms": false,
+          "params": [
+            {
+              "name": "chatId",
+              "type": "string",
+              "required": true,
+              "description": "Chat id"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "description": "New title, ≤100 characters"
+            }
+          ]
+        },
+        {
+          "name": "add_chat_memory",
+          "title": "Add a memory to a chat",
+          "description": "Tell a chat's character something to remember, such as a promise or a fact about the user. A chat keeps 50.",
+          "scopes": [
+            "chats"
+          ],
+          "readOnly": false,
+          "confirms": false,
+          "params": [
+            {
+              "name": "chatId",
+              "type": "string",
+              "required": true,
+              "description": "Chat id"
+            },
+            {
+              "name": "content",
+              "type": "string",
+              "required": true,
+              "description": "What to remember, ≤500 characters"
+            },
+            {
+              "name": "importance",
+              "type": "integer",
+              "required": false,
+              "description": "1 (minor) to 5 (essential), default 3"
+            }
+          ]
+        },
+        {
+          "name": "delete_chat_memory",
+          "title": "Forget a memory",
+          "description": "Remove one memory from a chat (ids come from get_chat).",
+          "scopes": [
+            "chats"
+          ],
+          "readOnly": false,
+          "confirms": false,
+          "params": [
+            {
+              "name": "chatId",
+              "type": "string",
+              "required": true,
+              "description": "Chat id"
+            },
+            {
+              "name": "memoryId",
+              "type": "string",
+              "required": true,
+              "description": "Memory id"
+            }
+          ]
+        }
+      ],
+      "prompts": []
+    },
+    {
+      "id": "personas",
+      "title": "Personas",
+      "tools": [
+        {
+          "name": "list_personas",
+          "title": "List personas",
+          "description": "Your personas: who you play in chats.",
+          "scopes": [
+            "personas"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": []
+        },
+        {
+          "name": "create_persona",
+          "title": "Create a persona",
+          "description": "Add a persona. It needs a name and at least a description, personality or background.",
+          "scopes": [
+            "personas"
+          ],
+          "readOnly": false,
+          "confirms": false,
+          "params": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "description": "Name, ≤60 characters"
+            },
+            {
+              "name": "pronouns",
+              "type": "string",
+              "required": false,
+              "description": "Pronouns, ≤30 characters"
+            },
+            {
+              "name": "age",
+              "type": "string",
+              "required": false,
+              "description": "Age, ≤20 characters"
+            },
+            {
+              "name": "appearance",
+              "type": "string",
+              "required": false,
+              "description": "Appearance, ≤600 characters"
+            },
+            {
+              "name": "personality",
+              "type": "string",
+              "required": false,
+              "description": "Personality, ≤600 characters"
+            },
+            {
+              "name": "background",
+              "type": "string",
+              "required": false,
+              "description": "Background, ≤1500 characters"
+            },
+            {
+              "name": "speakingStyle",
+              "type": "string",
+              "required": false,
+              "description": "How they talk, ≤300 characters"
+            },
+            {
+              "name": "relationship",
+              "type": "string",
+              "required": false,
+              "description": "How they relate to the character, ≤300 characters"
+            },
+            {
+              "name": "likes",
+              "type": "string",
+              "required": false,
+              "description": "Likes, ≤300 characters"
+            },
+            {
+              "name": "dislikes",
+              "type": "string",
+              "required": false,
+              "description": "Dislikes, ≤300 characters"
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "description": "Free text; written from the other fields when left out, ≤2000 characters"
+            },
+            {
+              "name": "notes",
+              "type": "string",
+              "required": false,
+              "description": "Anything else the character should know, ≤1000 characters"
+            },
+            {
+              "name": "avatar",
+              "type": "string",
+              "required": false,
+              "description": "Avatar, ≤2048 characters"
+            },
+            {
+              "name": "isDefault",
+              "type": "boolean",
+              "required": false,
+              "description": "Use this persona in new chats"
+            }
+          ]
+        },
+        {
+          "name": "update_persona",
+          "title": "Update a persona",
+          "description": "Change fields of a persona; the rest stay as they are. An empty text clears a field. isDefault: true uses it in new chats.",
+          "scopes": [
+            "personas"
+          ],
+          "readOnly": false,
+          "confirms": false,
+          "params": [
+            {
+              "name": "personaId",
+              "type": "string",
+              "required": true,
+              "description": "Persona id"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "description": "Name, ≤60 characters"
+            },
+            {
+              "name": "pronouns",
+              "type": "string",
+              "required": false,
+              "description": "Pronouns, ≤30 characters"
+            },
+            {
+              "name": "age",
+              "type": "string",
+              "required": false,
+              "description": "Age, ≤20 characters"
+            },
+            {
+              "name": "appearance",
+              "type": "string",
+              "required": false,
+              "description": "Appearance, ≤600 characters"
+            },
+            {
+              "name": "personality",
+              "type": "string",
+              "required": false,
+              "description": "Personality, ≤600 characters"
+            },
+            {
+              "name": "background",
+              "type": "string",
+              "required": false,
+              "description": "Background, ≤1500 characters"
+            },
+            {
+              "name": "speakingStyle",
+              "type": "string",
+              "required": false,
+              "description": "How they talk, ≤300 characters"
+            },
+            {
+              "name": "relationship",
+              "type": "string",
+              "required": false,
+              "description": "How they relate to the character, ≤300 characters"
+            },
+            {
+              "name": "likes",
+              "type": "string",
+              "required": false,
+              "description": "Likes, ≤300 characters"
+            },
+            {
+              "name": "dislikes",
+              "type": "string",
+              "required": false,
+              "description": "Dislikes, ≤300 characters"
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "description": "Free text; written from the other fields when left out, ≤2000 characters"
+            },
+            {
+              "name": "notes",
+              "type": "string",
+              "required": false,
+              "description": "Anything else the character should know, ≤1000 characters"
+            },
+            {
+              "name": "avatar",
+              "type": "string",
+              "required": false,
+              "description": "Avatar, ≤2048 characters"
+            },
+            {
+              "name": "isDefault",
+              "type": "boolean",
+              "required": false,
+              "description": "Use this persona in new chats"
+            }
+          ]
+        },
+        {
+          "name": "delete_persona",
+          "title": "Delete a persona",
+          "description": "Delete a persona for good. Two steps: without confirm it only says which one.",
+          "scopes": [
+            "personas"
+          ],
+          "readOnly": false,
+          "confirms": true,
+          "params": [
+            {
+              "name": "personaId",
+              "type": "string",
+              "required": true,
+              "description": "Persona id"
+            },
+            {
+              "name": "confirm",
+              "type": "boolean",
+              "required": false,
+              "description": "Really delete"
+            }
+          ]
+        }
+      ],
+      "prompts": []
+    },
+    {
+      "id": "images",
+      "title": "Images",
+      "tools": [
+        {
+          "name": "list_image_models",
+          "title": "List image models",
+          "description": "The image models Serika offers, what one image costs in usage and whether your plan includes them.",
+          "scopes": [
+            "images"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": []
+        },
+        {
+          "name": "generate_image",
+          "title": "Make an image",
+          "description": "Make an image from a description and save it to your gallery (private). Uses the account's Serika usage. Usually returns the picture; a slow model returns a job to check with get_image_job.",
+          "scopes": [
+            "images"
+          ],
+          "readOnly": false,
+          "confirms": false,
+          "params": [
+            {
+              "name": "prompt",
+              "type": "string",
+              "required": true,
+              "description": "What to draw, ≤4000 characters"
+            },
+            {
+              "name": "model",
+              "type": "string",
+              "required": false,
+              "description": "Model id from list_image_models. Default: your default model, or the cheapest one."
+            },
+            {
+              "name": "size",
+              "type": "string",
+              "required": false,
+              "description": "Width x height, e.g. \"832x1216\" for a portrait (default 1024x1024)"
+            },
+            {
+              "name": "negativePrompt",
+              "type": "string",
+              "required": false,
+              "description": "What to leave out"
+            },
+            {
+              "name": "seed",
+              "type": "integer",
+              "required": false,
+              "description": "Seed, to repeat a result"
+            }
+          ]
+        },
+        {
+          "name": "get_image_job",
+          "title": "Check an image",
+          "description": "Is an image from generate_image ready? Returns its address when it is.",
+          "scopes": [
+            "images"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": [
+            {
+              "name": "jobId",
+              "type": "string",
+              "required": true,
+              "description": "Job id"
+            }
+          ]
+        },
+        {
+          "name": "list_images",
+          "title": "List your images",
+          "description": "Your image gallery, newest first. Search matches the prompt.",
+          "scopes": [
+            "images"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": [
+            {
+              "name": "search",
+              "type": "string",
+              "required": false,
+              "description": "Words in the prompt"
+            },
+            {
+              "name": "page",
+              "type": "integer",
+              "required": false,
+              "description": "Page, from 1"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "description": "Per page (≤50)"
+            }
+          ]
+        },
+        {
+          "name": "set_image_visibility",
+          "title": "Share or hide an image",
+          "description": "Show one of your images in the public gallery, or make it private again. Sharing takes two steps: without confirm it only says what will happen.",
+          "scopes": [
+            "images"
+          ],
+          "readOnly": false,
+          "confirms": true,
+          "params": [
+            {
+              "name": "imageId",
+              "type": "string",
+              "required": true,
+              "description": "Image id"
+            },
+            {
+              "name": "isPublic",
+              "type": "boolean",
+              "required": true,
+              "description": "true to share, false to hide"
+            },
+            {
+              "name": "confirm",
+              "type": "boolean",
+              "required": false,
+              "description": "Apply the change"
+            }
+          ]
+        },
+        {
+          "name": "delete_image",
+          "title": "Delete an image",
+          "description": "Remove one of your images from your gallery for good. Two steps: without confirm it only shows which one.",
+          "scopes": [
+            "images"
+          ],
+          "readOnly": false,
+          "confirms": true,
+          "params": [
+            {
+              "name": "imageId",
+              "type": "string",
+              "required": true,
+              "description": "Image id"
+            },
+            {
+              "name": "confirm",
+              "type": "boolean",
+              "required": false,
+              "description": "Really delete"
+            }
+          ]
+        }
+      ],
+      "prompts": []
+    },
+    {
+      "id": "voices",
+      "title": "Voices",
+      "tools": [
+        {
+          "name": "search_voices",
+          "title": "Find voices",
+          "description": "Voices a character can speak with: ones the community shares, or your own with mine: true.",
+          "scopes": [
+            "voices"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": [
+            {
+              "name": "query",
+              "type": "string",
+              "required": false,
+              "description": "Words in the name"
+            },
+            {
+              "name": "mine",
+              "type": "boolean",
+              "required": false,
+              "description": "Only your own"
+            },
+            {
+              "name": "language",
+              "type": "string",
+              "required": false,
+              "description": "Language code, e.g. \"en\" or \"ja\""
+            },
+            {
+              "name": "page",
+              "type": "integer",
+              "required": false,
+              "description": "Page, from 1"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "description": "Per page (≤50)"
+            }
+          ]
+        },
+        {
+          "name": "set_character_voice",
+          "title": "Give a character a voice",
+          "description": "Choose the voice one of your characters speaks with, in calls and when messages are read aloud. Leave voiceId out to go back to the default voice.",
+          "scopes": [
+            "voices"
+          ],
+          "readOnly": false,
+          "confirms": false,
+          "params": [
+            {
+              "name": "characterId",
+              "type": "string",
+              "required": true,
+              "description": "One of your characters"
+            },
+            {
+              "name": "voiceId",
+              "type": "string",
+              "required": false,
+              "description": "Voice id from search_voices"
+            }
+          ]
+        }
+      ],
+      "prompts": []
+    },
+    {
+      "id": "account",
+      "title": "Account",
+      "tools": [
+        {
+          "name": "get_account",
+          "title": "Your plan and usage",
+          "description": "Who is connected, their Serika plan, and how much of the 5-hour and weekly allowance is left. Check it before work that makes many images or test replies.",
+          "scopes": [
+            "account"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": []
+        },
+        {
+          "name": "list_models",
+          "title": "List chat models",
+          "description": "The chat models Serika offers, whether your plan includes them, and how fast each uses the allowance (1 = normal).",
+          "scopes": [
+            "generate",
+            "account"
+          ],
+          "readOnly": true,
+          "confirms": false,
+          "params": []
+        }
+      ],
+      "prompts": []
+    }
+  ]
+}

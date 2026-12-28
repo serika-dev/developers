@@ -1,83 +1,25 @@
-# Serika.dev Developer Portal
+# developers.serika.dev
 
-This is the Developer Portal for Serika.dev, providing a dashboard to manage API keys, access usage statistics, and test the API through an interactive playground.
-
-## Features
-
-- **API Key Management:** Create, enable/disable, and delete API keys
-- **Usage Statistics:** View token usage and API request metrics
-- **API Playground:** Test text and image generation in real-time
-- **Documentation:** Access detailed API documentation and code examples
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18.x or later
-- Serika.dev backend running locally or in a remote environment
-
-### Installation
-
-1. Clone the repository:
-
-```bash
-git clone https://github.com/your-username/serika-dev-developer-portal.git
-cd serika-dev-developer-portal
-```
-
-2. Install dependencies:
+Documentation, API keys, usage and a playground for the Serika API and MCP server. Next.js, in the serika.dev design (`sd` tokens, Outfit headings, 4px corners).
 
 ```bash
 npm install
-```
-
-3. Create a `.env.local` file with the following content:
-
-```
-NEXT_PUBLIC_API_BASE_URL=http://localhost:3500
-NEXT_PUBLIC_FRONTEND_URL=http://localhost:3000
-```
-
-Adjust the API base URL to match your Serika.dev backend location.
-
-### Development
-
-Run the development server:
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser to see the application.
-
-### Production Build
-
-Build the application for production:
-
-```bash
+npm run dev        # http://localhost:3000
+npm run typecheck
+npm run lint
 npm run build
 ```
 
-Start the production server:
+`.env.local`, both optional:
 
-```bash
-npm start
+```
+NEXT_PUBLIC_API_BASE_URL=https://api.serika.dev   # where requests go
+NEXT_PUBLIC_FRONTEND_URL=https://serika.dev       # account, plans, password reset
 ```
 
-## API Integration
+## Where things are
 
-This dashboard connects to the Serika.dev API, which provides:
-
-- Text generation via various language models
-- Image generation through stable diffusion models
-- Character integration for personalized responses
-- Usage tracking and billing management
-
-## License
-
-[MIT](LICENSE)
-
-## Acknowledgments
-
-- This project was built with [Next.js](https://nextjs.org/)
-- UI components powered by [Tailwind CSS](https://tailwindcss.com/)
+- `src/content/docs.tsx`: the documentation, one entry per page. Add the page to `src/lib/nav.ts` as well.
+- `src/content/tools.json`: the tool reference. Generated, don't edit it. After changing a tool in serika-dev-backend, run there: `node scripts/print-mcp-tools.js > ../developers/src/content/tools.json`
+- `src/app/dashboard`: the signed-in pages. The documentation is public.
+- The models page reads the live list from the API and refreshes it hourly.

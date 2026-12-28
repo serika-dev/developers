@@ -2,153 +2,71 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Serika.dev design tokens (SerikaMoe brand), kept equal to the main site's. */
 :root {
-  --foreground-rgb: 17, 24, 39;
-  --background-rgb: 243, 244, 246;
-  --gray-900: #111827;
-  --gray-800: #1f2937;
-  --gray-700: #374151;
-  --gray-600: #4b5563;
-  --gray-500: #6b7280;
+  color-scheme: dark;
+  --sd-bg-rgb: 10 10 10;
+  --sd-surface-rgb: 17 17 19;
+  --sd-surface-2-rgb: 24 24 27;
+  --sd-line-rgb: 39 39 42;
+  --sd-line-soft-rgb: 28 28 31;
+  --sd-fg-rgb: 250 250 250;
+  --sd-fg-2-rgb: 212 212 216;
+  --sd-muted-rgb: 161 161 170;
+  --sd-dim-rgb: 138 138 147;
+  --sd-violet-rgb: 139 92 246;
+  --sd-violet-strong-rgb: 124 58 237; /* button fill: white text passes 4.5:1 */
+  --sd-violet-soft-rgb: 167 139 250;  /* violet text and links on dark */
+  --sd-violet-deep-rgb: 91 33 182;
+  --sd-night-rgb: 34 7 74;
+  --sd-success-rgb: 52 211 153;
+  --sd-warning-rgb: 251 191 36;
+  --sd-danger-rgb: 248 113 113;
 }
 
-.dark {
-  --foreground-rgb: 255, 255, 255;
-  --background-rgb: 31, 41, 55;
-  --gray-900: #ffffff;
-  --gray-800: #f3f4f6;
-  --gray-700: #e5e7eb;
-  --gray-600: #d1d5db;
-  --gray-500: #9ca3af;
+@layer base {
+  * { @apply border-sd-line-soft; scrollbar-width: thin; scrollbar-color: rgb(var(--sd-line-rgb)) transparent; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 80px; }
+  body { @apply bg-sd-bg font-ui text-sd-fg antialiased; }
+  h1, h2, h3, h4 { @apply font-display; letter-spacing: -0.02em; }
+  :focus:not(:focus-visible) { outline: none; }
+  :focus-visible { outline: 2px solid rgb(var(--sd-violet-rgb)); outline-offset: 2px; }
+  ::selection { background: rgb(var(--sd-violet-rgb) / 0.35); }
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background-color: rgb(var(--background-rgb));
+/* 18px boxes, 4px corners, violet when checked, as on serika.dev. */
+input[type="checkbox"], input[type="radio"] {
+  appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid rgb(var(--sd-fg-rgb) / 0.24);
+  border-radius: 4px;
+  background: rgb(var(--sd-surface-rgb)) center / 12px 12px no-repeat;
+  cursor: pointer;
 }
-
-/* Form elements */
-input[type="text"],
-input[type="email"],
-input[type="password"],
-input[type="number"],
-input[type="search"],
-textarea,
-select {
-  @apply bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:border-indigo-500 dark:focus:border-indigo-400;
-  color: var(--gray-900);
+input[type="radio"] { border-radius: 9999px; }
+input[type="checkbox"]:checked {
+  border-color: rgb(var(--sd-violet-strong-rgb));
+  background-color: rgb(var(--sd-violet-strong-rgb));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
 }
+input[type="radio"]:checked { border: 5px solid rgb(var(--sd-violet-strong-rgb)); background: #fff; }
+input:disabled { cursor: not-allowed; opacity: 0.5; }
 
-input::placeholder,
-textarea::placeholder {
-  color: var(--gray-500);
-}
+/* Documentation text */
+.prose-sd > * + * { margin-top: 1rem; }
+.prose-sd > h2 { @apply text-[22px] font-extrabold; margin-top: 2.75rem; }
+.prose-sd > h3 { @apply text-[17px] font-bold; margin-top: 2rem; }
+.prose-sd p, .prose-sd li { @apply text-[15px] leading-relaxed text-sd-fg-2; }
+.prose-sd ul { @apply list-disc pl-5; }
+.prose-sd ol { @apply list-decimal pl-5; }
+.prose-sd li + li { margin-top: 0.375rem; }
+.prose-sd li::marker { color: rgb(var(--sd-dim-rgb)); }
+.prose-sd strong { @apply font-semibold text-sd-fg; }
+.prose-sd :is(p, li, td) a { @apply text-sd-violet-soft underline decoration-sd-violet/40 underline-offset-2 hover:decoration-sd-violet-soft; }
+.prose-sd :is(p, li, td) code { @apply break-words rounded-sd bg-sd-surface-2 px-1.5 py-0.5 font-mono text-[13px] text-sd-fg; }
 
-/* Prose styles */
-.prose {
-  color: rgb(var(--foreground-rgb));
-}
-
-.prose h1,
-.prose h2,
-.prose h3,
-.prose h4,
-.prose h5,
-.prose h6 {
-  color: rgb(var(--foreground-rgb));
-}
-
-.prose p,
-.prose ul,
-.prose ol,
-.prose blockquote {
-  color: rgb(var(--foreground-rgb));
-}
-
-.prose code {
-  background-color: rgb(var(--background-rgb));
-  color: rgb(var(--foreground-rgb));
-  padding: 0.2em 0.4em;
-  border-radius: 0.25rem;
-}
-
-.prose pre {
-  @apply bg-gray-800 dark:bg-gray-900;
-}
-
-.prose pre code {
-  @apply text-gray-100 bg-transparent;
-  padding: 0;
-}
-
-.prose strong {
-  color: rgb(var(--foreground-rgb));
-}
-
-.prose a {
-  @apply text-indigo-600 dark:text-indigo-400;
-}
-
-.prose a:hover {
-  @apply text-indigo-700 dark:text-indigo-300;
-}
-
-.prose table {
-  color: rgb(var(--foreground-rgb));
-}
-
-.prose thead {
-  color: rgb(var(--foreground-rgb));
-}
-
-.prose tbody {
-  color: rgb(var(--foreground-rgb));
-}
-
-/* Text colors */
-.text-gray-900 {
-  color: var(--gray-900);
-}
-
-.text-gray-800 {
-  color: var(--gray-800);
-}
-
-.text-gray-700 {
-  color: var(--gray-700);
-}
-
-.text-gray-600 {
-  color: var(--gray-600);
-}
-
-.text-gray-500 {
-  color: var(--gray-500);
-}
-
-/* Monaco Editor */
-.monaco-editor {
-  @apply dark:bg-gray-900;
-}
-
-/* Dark mode overrides */
-@media (prefers-color-scheme: dark) {
-  body,
-  .prose,
-  .prose h1,
-  .prose h2,
-  .prose h3,
-  .prose h4,
-  .prose h5,
-  .prose h6,
-  .prose p,
-  .prose ul,
-  .prose ol,
-  .prose blockquote,
-  .prose strong,
-  .prose table,
-  .prose thead,
-  .prose tbody {
-    color: rgb(var(--foreground-rgb)) !important;
-  }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

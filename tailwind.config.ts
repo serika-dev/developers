@@ -1,33 +1,23 @@
-import type { Config } from 'tailwindcss';
+import type { Config } from "tailwindcss";
+
+// The same `sd` tokens as serika.dev (app/globals.css there).
+const sd = (name: string) => `rgb(var(--sd-${name}-rgb) / <alpha-value>)`;
+const COLORS = ["bg", "surface", "surface-2", "line", "line-soft", "fg", "fg-2", "muted", "dim", "violet", "violet-strong", "violet-soft", "violet-deep", "night", "success", "warning", "danger"];
 
 const config: Config = {
-  content: [
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
-  ],
-  darkMode: 'class',
+  content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
-      colors: {
-        gray: {
-          900: '#111827',
-          800: '#1f2937',
-          700: '#374151',
-          600: '#4b5563',
-          500: '#6b7280',
-          400: '#9ca3af',
-          300: '#d1d5db',
-          200: '#e5e7eb',
-          100: '#f3f4f6',
-          50: '#f9fafb',
-        },
+      colors: { sd: Object.fromEntries(COLORS.map((name) => [name, sd(name)])) },
+      borderRadius: { sd: "4px" },
+      fontFamily: {
+        display: ["var(--font-outfit)", "Outfit", "system-ui", "sans-serif"],
+        ui: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono", "monospace"],
       },
     },
   },
-  plugins: [
-    require('@tailwindcss/typography'),
-  ],
+  plugins: [],
 };
 
-export default config; 
+export default config;
