@@ -3,8 +3,8 @@ import { cn } from "@/lib/format";
 import { CopyButton } from "./ui";
 
 /** Method and path at the top of an endpoint's section. */
-export function Endpoint({ method, path, permission }: { method: "GET" | "POST" | "DELETE"; path: string; permission?: string }) {
-  const url = `https://api.serika.dev/api/openai/v1${path}`;
+export function Endpoint({ method, path, permission }: { method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE"; path: string; permission?: string }) {
+  const url = path.startsWith("https:") ? path : `https://api.serika.dev/api/openai/v1${path}`;
   return (
     <div className="rounded-sd border border-sd-line-soft bg-sd-surface">
       <div className="flex items-center gap-3 py-1 pl-3 pr-1">

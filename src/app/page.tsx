@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Cable, ImageIcon, KeyRound, MessageCircle, Wrench, type LucideIcon } from "lucide-react";
+import { ArrowRight, AudioLines, Cable, Clapperboard, ImageIcon, KeyRound, LogIn, MessageCircle, Wrench, type LucideIcon } from "lucide-react";
 import { Code, CodeTabs } from "@/components/Code";
 import { Button, CopyField, Eyebrow } from "@/components/ui";
 import { CHAT, MCP } from "@/content/samples";
@@ -10,7 +10,10 @@ const toolCount = tools.groups.reduce((n, g) => n + g.tools.length, 0);
 const PARTS: { icon: LucideIcon; title: string; href: string; body: string }[] = [
   { icon: MessageCircle, title: "Chat", href: "/docs/chat", body: "Replies from any public character or your own. Works with the OpenAI libraries you already use." },
   { icon: ImageIcon, title: "Images", href: "/docs/images", body: "Anime, photos, posters. Pick a model, get a picture, or start a job and come back for it." },
+  { icon: AudioLines, title: "Speech", href: "/docs/audio", body: "Read text aloud in a character's voice, or turn a recording into text." },
+  { icon: Clapperboard, title: "Videos", href: "/docs/videos", body: "Short clips from a description or a picture. Start one and check back in a few minutes." },
   { icon: Wrench, title: "Tools", href: "/docs/tools", body: `${toolCount} tools for characters, stories, chats, personas and voices, each a single request.` },
+  { icon: LogIn, title: "Sign in with Serika", href: "/docs/oauth", body: "Let people bring their own Serika account to your app. What it makes for them uses their plan." },
 ];
 
 function Title({ eyebrow, title, id, children }: { eyebrow: string; title: string; id: string; children: React.ReactNode }) {
@@ -44,7 +47,7 @@ export default function Home() {
       <section aria-labelledby="first" className="flex flex-col gap-6">
         <Title id="first" eyebrow="The API" title="Your first reply in one request">Name a character, send a message. Leave the character out and you have a plain assistant.</Title>
         <CodeTabs samples={CHAT} />
-        <ul className="grid gap-3 md:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {PARTS.map(({ icon: Icon, title, href, body }) => (
             <li key={href}>
               <Link href={href} className="group flex h-full gap-3 rounded-sd border border-sd-line-soft bg-sd-surface p-4 transition-colors hover:border-sd-violet/50">

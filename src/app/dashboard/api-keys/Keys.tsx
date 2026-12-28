@@ -10,10 +10,12 @@ import { compact, day } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 import { DiscordNotice } from "../Dashboard";
 
-const DEFAULTS = ["text_generation", "image_generation", "character_info", "user_info"];
+const DEFAULTS = ["text_generation", "image_generation", "audio_generation", "character_info", "user_info"];
 const LABELS: Record<string, string> = {
   text_generation: "Write text",
   image_generation: "Make images",
+  audio_generation: "Speech and transcription",
+  video_generation: "Make videos",
   character_info: "Read characters",
   user_info: "Read usage",
   unlinked_image_generation: "Images outside your gallery",
@@ -35,7 +37,7 @@ function Permissions({ value, onChange }: { value: string[]; onChange: (v: strin
   return (
     <div className="flex flex-col gap-4">
       <fieldset><legend className="mb-1 px-2 text-[13px] font-semibold text-sd-dim">Basics</legend>{tools.permissions.filter((p) => DEFAULTS.includes(p.id)).map(box)}</fieldset>
-      <fieldset><legend className="mb-1 px-2 text-[13px] font-semibold text-sd-dim">Your account</legend>{tools.permissions.filter((p) => !DEFAULTS.includes(p.id)).map(box)}</fieldset>
+      <fieldset><legend className="mb-1 px-2 text-[13px] font-semibold text-sd-dim">Only if you need it</legend>{tools.permissions.filter((p) => !DEFAULTS.includes(p.id)).map(box)}</fieldset>
     </div>
   );
 }

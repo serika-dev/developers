@@ -8,8 +8,8 @@ import tools from "@/content/tools.json";
 import { ApiError, V1, withKey, type Model } from "@/lib/api";
 import { useLoad } from "@/lib/useLoad";
 
-type Mode = "chat" | "image" | "tool";
-type Result = { kind: "text" | "json"; text: string } | { kind: "image"; url: string } | null;
+type Mode = "chat" | "image" | "speech" | "tool";
+type Result = { kind: "text" | "json"; text: string } | { kind: "image"; url: string } | { kind: "audio"; url: string } | null;
 
 const TOOLS = tools.groups.flatMap((g) => g.tools.map((t) => ({ ...t, group: g.title })));
 const STARTERS: Record<string, unknown> = {
@@ -33,6 +33,8 @@ export function Playground() {
   const [prompt, setPrompt] = useState("a night library, warm lamps, rain on the windows");
   const [imageModel, setImageModel] = useState("");
   const [size, setSize] = useState("1024x1024");
+  const [speech, setSpeech] = useState("The library closes at dawn, and you are early.");
+  const [voice, setVoice] = useState("");
   const [tool, setTool] = useState("test_character");
   const [args, setArgs] = useState(() => starterFor("test_character"));
   const [busy, setBusy] = useState(false);
@@ -56,13 +58,14 @@ export function Playground() {
       };
     }
     if (mode === "image") return { path: "/images/generations", body: { model: pickedImage, prompt, size } };
+    if (mode === "speech") return { path: "/audio/speech", body: { input: speech, ...(voice.trim() ? { voice: voice.trim() } : {}), ...(character.trim() && !voice.trim() ? { character_id: character.trim() } : {}) } };
     return { path: `/tools/${tool}`, body: args.trim() ? JSON.parse(args) : {} };
   };
 
   let preview = "";
   try {
     const { path, body } = build();
-    preview = `curl ${V1}${path} \\\n  -H "Authorization: Bearer $SERIKA_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d ${shellQuote(JSON.stringify(body, null, 2))}`;
+    preview = `curl ${V1}${path} \\\n  -H "Authorization: Bearer $SERIKA_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d ${shellQuote(JSON.stringify(body, null, 2))}${mode === "speech" ? " \\\n  --output speech.mp3" : ""}`;
   } catch {
     preview = "# The arguments aren't valid JSON yet";
   }
@@ -97,6 +100,8 @@ export function Playground() {
           setResult({ kind: "text", text: said });
         }
         if (!said) throw new ApiError("The model gave no answer. Try another one.", 200);
+      } else if (mode === "speech") {
+        setResult({ kind: "audio", url: URL.createObjectURL(await res.blob()) });
       } else {
         const data = await res.json();
         const url = mode === "image" ? data.data?.[0]?.url : null;
@@ -118,7 +123,7 @@ export function Playground() {
           <Field label="API key" hint={<>Kept in this tab only. No key yet? <a className="text-sd-violet-soft underline" href="/dashboard/api-keys">Make one</a>.</>}>
             <Input type="password" required autoComplete="off" spellCheck={false} placeholder="sk-..." value={key} onChange={(e) => setKey(e.target.value)} />
           </Field>
-          <Tabs label="What to try" value={mode} onChange={(m) => { setMode(m); setResult(null); setError(null); }} options={[{ id: "chat", label: "Chat" }, { id: "image", label: "Image" }, { id: "tool", label: "Tool" }]} />
+          <Tabs label="What to try" value={mode} onChange={(m) => { setMode(m); setResult(null); setError(null); }} options={[{ id: "chat", label: "Chat" }, { id: "image", label: "Image" }, { id: "speech", label: "Speech" }, { id: "tool", label: "Tool" }]} />
 
           {mode === "chat" && (
             <>
@@ -133,6 +138,13 @@ export function Playground() {
               <Field label="Model"><Select value={pickedImage} onChange={(e) => setImageModel(e.target.value)}>{image.map((m) => <option key={m.id} value={m.id}>{m.name || m.id}</option>)}</Select></Field>
               <Field label="Size"><Select value={size} onChange={(e) => setSize(e.target.value)}>{["1024x1024", "832x1216", "1216x832"].map((s) => <option key={s}>{s}</option>)}</Select></Field>
               <Field label="Prompt"><Textarea required rows={5} value={prompt} onChange={(e) => setPrompt(e.target.value)} /></Field>
+            </>
+          )}
+          {mode === "speech" && (
+            <>
+              <Field label="Voice id" hint="From GET /voices. Optional."><Input value={voice} onChange={(e) => setVoice(e.target.value)} spellCheck={false} /></Field>
+              <Field label="Character id" hint="Speaks with their voice when there's no voice id. Optional."><Input value={character} onChange={(e) => setCharacter(e.target.value)} spellCheck={false} /></Field>
+              <Field label="Text"><Textarea required rows={5} maxLength={3000} value={speech} onChange={(e) => setSpeech(e.target.value)} /></Field>
             </>
           )}
           {mode === "tool" && (
@@ -156,6 +168,7 @@ export function Playground() {
               : !result ? <p className="text-sm text-sd-dim">{busy ? "Waiting for the reply…" : "The reply shows up here."}</p>
               // eslint-disable-next-line @next/next/no-img-element -- generated pictures live on Serika's storage
               : result.kind === "image" ? <img src={result.url} alt={prompt} className="w-full rounded-sd" />
+              : result.kind === "audio" ? <audio controls src={result.url} className="w-full" />
               : result.kind === "json" ? <pre tabIndex={0} className="max-h-[480px] overflow-auto whitespace-pre-wrap break-words font-mono text-[13px] leading-relaxed text-sd-fg-2">{result.text}</pre>
               : <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-sd-fg-2">{result.text}</p>}
           </Card>

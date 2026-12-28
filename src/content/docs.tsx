@@ -5,12 +5,82 @@ import { Endpoint, Note, Params, Table } from "@/components/Docs";
 import { ModelTables } from "@/components/ModelTables";
 import { ToolReference } from "@/components/ToolReference";
 import { CopyField } from "@/components/ui";
+import { OAUTH_SCOPES } from "./oauth";
 import tools from "./tools.json";
-import { BASE, CHAT, IMAGE, MCP, STREAM, TOOL, samples } from "./samples";
+import { BASE, CHAT, IMAGE, MCP, SPEECH, STREAM, TOOL, TRANSCRIBE, samples } from "./samples";
 
 export interface Doc { title: string; description: string; body: ReactNode }
 
 const c = (text: string) => <code>{text}</code>;
+const rest = (rows: [string, string][]) => rows.map(([request, text]) => [<code key="r" className="whitespace-nowrap font-mono text-[13px] text-sd-fg">{request}</code>, text]);
+
+const CREATE_CHARACTER = samples(
+  `curl ${BASE}/characters \\
+  -H "Authorization: Bearer $SERIKA_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "name": "Mira", "prompt": "{{char}} runs a library that only opens at night.", "tags": ["calm", "books"] }'`,
+  `const res = await fetch("${BASE}/characters", {
+  method: "POST",
+  headers: {
+    Authorization: \`Bearer \${process.env.SERIKA_API_KEY}\`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    name: "Mira",
+    prompt: "{{char}} runs a library that only opens at night.",
+    tags: ["calm", "books"],
+  }),
+});
+console.log((await res.json()).url);`,
+  `import os, requests
+
+character = requests.post(
+    "${BASE}/characters",
+    headers={"Authorization": f"Bearer {os.environ['SERIKA_API_KEY']}"},
+    json={
+        "name": "Mira",
+        "prompt": "{{char}} runs a library that only opens at night.",
+        "tags": ["calm", "books"],
+    },
+).json()
+print(character["url"])`,
+);
+
+const VIDEO = samples(
+  `# Start
+curl ${BASE}/videos \\
+  -H "Authorization: Bearer $SERIKA_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "prompt": "rain on a library window at night" }'
+
+# Check, with the id from the first reply
+curl ${BASE}/videos/VIDEO_ID -H "Authorization: Bearer $SERIKA_API_KEY"`,
+  `const headers = {
+  Authorization: \`Bearer \${process.env.SERIKA_API_KEY}\`,
+  "Content-Type": "application/json",
+};
+let video = await fetch("${BASE}/videos", {
+  method: "POST",
+  headers,
+  body: JSON.stringify({ prompt: "rain on a library window at night" }),
+}).then((r) => r.json());
+
+while (!["DONE", "FAILED"].includes(video.status)) {
+  await new Promise((r) => setTimeout(r, 10000));
+  video = await fetch(\`${BASE}/videos/\${video.id}\`, { headers }).then((r) => r.json());
+}
+console.log(video.url ?? video.error.message);`,
+  `import os, time, requests
+
+api = requests.Session()
+api.headers["Authorization"] = f"Bearer {os.environ['SERIKA_API_KEY']}"
+
+video = api.post("${BASE}/videos", json={"prompt": "rain on a library window at night"}).json()
+while video["status"] not in ("DONE", "FAILED"):
+    time.sleep(10)
+    video = api.get(f"${BASE}/videos/{video['id']}").json()
+print(video.get("url") or video["error"]["message"])`,
+);
 const toolCount = tools.groups.reduce((n, g) => n + g.tools.length, 0);
 
 export const DOCS: Record<string, Doc> = {
@@ -53,11 +123,11 @@ export const DOCS: Record<string, Doc> = {
         <p>Keep keys on your server. Anyone who has one can use your allowance and do whatever its permissions allow. If a key leaks, regenerate it on the <Link href="/dashboard/api-keys">API keys</Link> page: the old one stops working at once.</p>
 
         <h2 id="permissions">Permissions</h2>
-        <p>Each key carries its own list. New keys can write text, make images and read characters and usage. Anything that reads your private things or changes your account is off until you turn it on.</p>
+        <p>Each key carries its own list. New keys can write text, make images, speak and transcribe, and read characters and usage. Videos, and anything that reads your private things or changes your account, are off until you turn them on.</p>
         <Table
           caption="Permissions"
           head={["Permission", "What it allows", "On by default"]}
-          rows={tools.permissions.map((p) => [<code key="p" className="font-mono text-[13px] text-sd-fg">{p.id}</code>, p.description, ["text_generation", "image_generation", "character_info", "user_info"].includes(p.id) ? "Yes" : "No"])}
+          rows={tools.permissions.map((p) => [<code key="p" className="font-mono text-[13px] text-sd-fg">{p.id}</code>, p.description, ["text_generation", "image_generation", "audio_generation", "character_info", "user_info"].includes(p.id) ? "Yes" : "No"])}
         />
         <p>A request without the permission it needs gets a {c("403")} with the code {c("insufficient_permissions")}.</p>
       </>
@@ -87,6 +157,9 @@ export const DOCS: Record<string, Doc> = {
         <ul>
           <li><strong>Text</strong> counts the tokens in the prompt and the reply. Bigger models use the allowance faster. The prompt includes the character and Serika&apos;s own instructions, so it is longer than what you send.</li>
           <li><strong>Images</strong> have a fixed cost per picture, listed under <Link href="/docs/models">Models</Link>. A picture that fails costs nothing.</li>
+          <li><strong>Speech</strong> costs 50 to 170 per character of text, depending on the speech model. Free speech models count like ordinary text.</li>
+          <li><strong>Transcription</strong> costs about 20K per minute of audio.</li>
+          <li><strong>Videos</strong> cost the most, and need Serika+ or higher. {c("GET /videos/models")} lists the cost of a default-length clip; longer clips cost more. A failed video costs nothing.</li>
           <li><strong>Embeddings</strong> cost very little: about 170 tokens for every 10,000 tokens you embed with the default model.</li>
         </ul>
         <p>When a limit is reached you get a {c("429")} that says when it resets.</p>
@@ -119,6 +192,7 @@ export const DOCS: Record<string, Doc> = {
           head={["Status", "Code", "What it means"]}
           rows={[
             ["400", "model_unavailable", "The model isn't in the list, or not on this endpoint. available_models has the ones that are."],
+            ["400", "content_refused", "The prompt asks for something Serika never makes."],
             ["400", "jobs_only_model", "This image model only works through image jobs."],
             ["401", "", "The key is missing, wrong or turned off."],
             ["402", "daily_limit_reached", "Your plan has no images left today, or none at all."],
@@ -126,10 +200,10 @@ export const DOCS: Record<string, Doc> = {
             ["403", "discord_not_linked", "Link Discord to your Serika account first."],
             ["403", "premium_model, premium_required", "The model needs a paid plan."],
             ["403", "account_suspended", "The account behind the key is suspended."],
-            ["404", "character_not_found", "No such character, or it's someone's private one."],
+            ["404", "character_not_found, voice_not_found, not_found", "It doesn't exist, or it's someone else's private one."],
             ["429", "session_limit_reached, weekly_limit_reached", "The allowance is used up. resetsAt says when it's back."],
             ["429", "", "Too many requests in a minute."],
-            ["500", "generation_error", "The model failed. Try again, or use another one."],
+            ["500, 502", "speech_failed, transcription_failed, edit_failed", "The model failed. Nothing is charged. Try again, or use another one."],
           ].map(([status, code, text]) => [<code key="s" className="font-mono text-[13px] text-sd-fg">{status}</code>, code ? <code key="c" className="font-mono text-[13px]">{code}</code> : "", text])}
         />
         <h2 id="rate">Requests per minute</h2>
@@ -258,9 +332,27 @@ print(job["result"]["data"][0]["url"] if job["status"] == "DONE" else job["error
         )} />
         <p>On the way a job is {c("RECEIVED")}, {c("PROCESSING")}, {c("PROVIDERQUEUE")} or {c("GENERATING")}. {c("GET /jobs")} lists yours, newest first, with {c("status")}, {c("limit")} and {c("offset")}.</p>
 
-        <h2 id="delete">Delete a picture</h2>
+        <h2 id="edit">Edit a picture</h2>
+        <Endpoint method="POST" path="/images/edits" permission="image_generation" />
+        <p>Say what to change in plain words. Send the picture as an https address or a data URL in JSON, or as a file in a form. Editing needs a paid plan.</p>
+        <Code lang="bash">{`curl ${BASE}/images/edits \\
+  -H "Authorization: Bearer $SERIKA_API_KEY" \\
+  -F image=@library.png \\
+  -F prompt="make it snow outside the windows"`}</Code>
+        <Params caption="Edit options" items={[
+          { name: "image", type: "file or string", required: true, description: "Up to 15 MB. PNG, JPEG, WebP or GIF." },
+          { name: "prompt", type: "string", required: true, description: "What to change, up to 1,000 characters." },
+          { name: "model", type: "string", description: "An image model that can edit. Leave it out to let Serika choose." },
+        ]} />
+        <p>The answer looks like the one above, with an {c("image_id")}.</p>
+
+        <h2 id="gallery">Your gallery</h2>
+        <Endpoint method="GET" path="/images" permission="image_generation" />
+        <p>Your pictures, newest first, with {c("search")}, {c("page")} and {c("limit")} (up to 50).</p>
+        <Endpoint method="PATCH" path="/images/{imageId}" permission="image_generation" />
+        <p>Send {c('{ "isPublic": true }')} to show a picture and its prompt in the public gallery, or {c("false")} to hide it again.</p>
         <Endpoint method="DELETE" path="/images/{imageId}" permission="image_generation" />
-        <p>Only your own. This can&apos;t be undone.</p>
+        <p>Deletes one of your pictures. This can&apos;t be undone.</p>
       </>
     ),
   },
@@ -325,9 +417,180 @@ print(len(result.data[0].embedding))`,
   }
 ]`}</Code>
         <Endpoint method="GET" path="/characters/{id}" permission="character_info" />
-        <p>One character, with the same fields.</p>
+        <p>One character, with the same fields. For your own characters, private ones included, you get everything you wrote: the prompt, examples and appearance.</p>
+
         <h2 id="your-own">Your own characters</h2>
-        <p>Creating, editing and publishing characters, and reading your private ones, goes through the <Link href="/docs/tools">tools</Link>: {c("create_character")}, {c("update_character")}, {c("test_character")} and the rest.</p>
+        <p>{c("GET /characters?mine=true")} lists them. To change anything, the key needs the {c("characters")} permission.</p>
+        <Endpoint method="POST" path="/characters" permission="characters" />
+        <CodeTabs samples={CREATE_CHARACTER} />
+        <p>New characters are private. The fields are the arguments of <Link href="/docs/mcp-tools#create_character">create_character</Link>.</p>
+        <Endpoint method="PATCH" path="/characters/{id}" permission="characters" />
+        <p>Send only what changes. {c('{ "isPublic": true }')} publishes the character straight away, and {c("false")} makes it private again.</p>
+        <Endpoint method="PUT" path="/characters/{id}/voice" permission="voices" />
+        <p>{c('{ "voiceId": "..." }')} sets the voice. Without one, the character goes back to the default.</p>
+        <Endpoint method="POST" path="/characters/{id}/copy" permission="characters" />
+        <p>Makes your own private copy of a public character, if its creator allows copies.</p>
+        <Endpoint method="DELETE" path="/characters/{id}" permission="characters" />
+        <p>Deletes the character and every chat anyone has had with it, at once. This can&apos;t be undone.</p>
+      </>
+    ),
+  },
+
+  library: {
+    title: "Stories, chats and more",
+    description: "Read and change what is in your account.",
+    body: (
+      <>
+        <p>These work like the character addresses: JSON in, JSON out, and only ever your own things unless noted. Lists take {c("search")}, {c("page")} and {c("limit")} (up to 50). A {c("DELETE")} takes effect at once and can&apos;t be undone.</p>
+        <h2 id="stories">Stories</h2>
+        <p>Needs {c("stories")}. The fields are those of <Link href="/docs/mcp-tools#create_story">create_story</Link>; {c("story_guide")} there explains how a story works.</p>
+        <Table caption="Story addresses" head={["Request", "What it does"]} rows={rest([
+          ["GET /stories", "Public stories, or yours with ?mine=true"],
+          ["GET /stories/{id}", "One story. The rules of other people's stories stay hidden"],
+          ["POST /stories", "Create one, private at first"],
+          ["PATCH /stories/{id}", "Change fields. isPublic publishes or hides it"],
+          ["DELETE /stories/{id}", "Delete it"],
+        ])} />
+        <h2 id="chats">Chats</h2>
+        <p>Needs {c("chats")}. These are your chats on serika.dev. The <Link href="/docs/chat">chat endpoint</Link> doesn&apos;t save to them.</p>
+        <Table caption="Chat addresses" head={["Request", "What it does"]} rows={rest([
+          ["GET /chats", "Newest first. ?character_id= for one character"],
+          ["GET /chats/{id}", "Recent messages and memories. ?messages= up to 50"],
+          ["PATCH /chats/{id}", "Rename: { \"title\": \"...\" }"],
+          ["POST /chats/{id}/memories", "Add a memory: { \"content\": \"...\", \"importance\": 3 }"],
+          ["DELETE /chats/{id}/memories/{memoryId}", "Remove a memory"],
+        ])} />
+        <h2 id="personas">Personas</h2>
+        <p>Needs {c("personas")}. A persona is who you play in chats.</p>
+        <Table caption="Persona addresses" head={["Request", "What it does"]} rows={rest([
+          ["GET /personas", "All of yours"],
+          ["POST /personas", "Add one: a name, and a description, personality or background"],
+          ["PATCH /personas/{id}", "Change fields. isDefault uses it in new chats"],
+          ["DELETE /personas/{id}", "Delete it"],
+        ])} />
+      </>
+    ),
+  },
+
+  audio: {
+    title: "Speech and transcription",
+    description: "Read text aloud in a character's voice, and turn recordings into text.",
+    body: (
+      <>
+        <Endpoint method="POST" path="/audio/speech" permission="audio_generation" />
+        <CodeTabs samples={SPEECH} />
+        <p>The answer is the audio itself, sent as it is made, so you can start playing before it is finished.</p>
+        <h3 id="speech-options">Options</h3>
+        <Params caption="Speech options" items={[
+          { name: "input", type: "string", required: true, description: "What to say, up to 3,000 characters." },
+          { name: "voice", type: "string", description: <>A voice id from <code>GET /voices</code>. With <code>default</code>, or OpenAI&apos;s voice names, you get the voice you picked on serika.dev.</> },
+          { name: "character_id", type: "string", description: "Speak with this character's voice. Used when voice isn't a voice id." },
+          { name: "model", type: "string", description: <>A speech model from <code>GET /audio/models</code>. Default <code>auto</code>, the one your account uses.</> },
+          { name: "response_format", type: '"mp3" | "wav" | "opus" | "pcm"', description: "Default mp3. PCM is 16-bit mono at 24 kHz." },
+          { name: "speed", type: "number", description: "0.5 to 2. Default 1." },
+        ]} />
+
+        <h2 id="transcription">Transcription</h2>
+        <Endpoint method="POST" path="/audio/transcriptions" permission="audio_generation" />
+        <CodeTabs samples={TRANSCRIBE} />
+        <Params caption="Transcription options" items={[
+          { name: "file", type: "file", required: true, description: "The recording, up to 25 MB." },
+          { name: "language", type: "string", description: "Language code such as en or ja. Found by itself when left out." },
+          { name: "response_format", type: '"json" | "text" | "verbose_json"', description: "verbose_json adds the length and timed segments." },
+        ]} />
+
+        <h2 id="voices">Voices</h2>
+        <Endpoint method="GET" path="/voices" permission="voices" />
+        <p>Voices the community shares, or your own with {c("?mine=true")}. Filter with {c("search")} and {c("language")}. To make a new voice from a recording, use <a href="https://serika.dev/voices">serika.dev</a>, where you confirm you may use it.</p>
+        <Endpoint method="GET" path="/audio/models" permission="none" />
+        <p>The speech models. The ones marked {c("premium")} need Serika+.</p>
+      </>
+    ),
+  },
+
+  videos: {
+    title: "Videos",
+    description: "Make short clips from a description or a picture.",
+    body: (
+      <>
+        <p>Videos take minutes, so each one is a job. Start it, then check until {c("status")} is {c("DONE")} or {c("FAILED")}. They need Serika+ or higher, or pay-as-you-go, and a key with {c("video_generation")}, which is off by default.</p>
+        <Endpoint method="POST" path="/videos" permission="video_generation" />
+        <CodeTabs samples={VIDEO} />
+        <Params caption="Video options" items={[
+          { name: "prompt", type: "string", required: true, description: "What happens in the clip." },
+          { name: "model", type: "string", description: <>From <code>GET /videos/models</code>. Set it to be sure of the cost.</> },
+          { name: "size", type: "string", description: "One of the model's sizes, such as 832x480. Anything else gives the model's first size." },
+          { name: "frames", type: "integer", description: "Length in frames, up to the model's max_frames. Divide by its fps for seconds." },
+          { name: "image_url", type: "string", description: "A picture to start from. Required for models with the mode image." },
+          { name: "image_base64", type: "string", description: "The same, as a data URL." },
+          { name: "negative_prompt", type: "string", description: "What to leave out, on models that support it." },
+          { name: "seed", type: "integer", description: "Repeat a result, on models that support it." },
+        ]} />
+        <Endpoint method="GET" path="/videos/{id}" permission="video_generation" />
+        <Code lang="json">{`{
+  "id": "6132ed8c-5f69-43c1-8407-eef070124565",
+  "object": "video",
+  "created": 1798459441,
+  "status": "DONE",
+  "progress": 100,
+  "model": "...",
+  "prompt": "rain on a library window",
+  "size": "832x480",
+  "frames": 81,
+  "url": "https://..."
+}`}</Code>
+        <Endpoint method="GET" path="/videos" permission="video_generation" />
+        <p>Yours, newest first, with {c("page")} and {c("limit")}.</p>
+        <Endpoint method="GET" path="/videos/models" permission="none" />
+        <p>The models, with their sizes, length and cost.</p>
+      </>
+    ),
+  },
+
+  oauth: {
+    title: "Sign in with Serika",
+    description: "Let people use their own Serika account in your app.",
+    body: (
+      <>
+        <p>This is OAuth 2.0 with authorization codes. Text and images your app makes for someone use that person&apos;s plan, not yours.</p>
+        <h2 id="register">1. Register your app</h2>
+        <p>On the <Link href="/dashboard/apps">OAuth apps</Link> page, give it a name, the address people return to and what it needs. You get a client id and a secret. Keep the secret on your server.</p>
+        <h2 id="authorize">2. Send people to Serika</h2>
+        <Code lang="text" title="Address">{`https://api.serika.dev/api/oauth/authorize
+  ?response_type=code
+  &client_id=YOUR_CLIENT_ID
+  &redirect_uri=https://your.app/callback
+  &scope=profile email
+  &state=RANDOM_VALUE`}</Code>
+        <p>Make {c("state")} a new random value each time and check it when they come back. They return to your {c("redirect_uri")} with a {c("code")}, or with {c("error=access_denied")} if they say no. You can add PKCE with {c("code_challenge")} and {c("code_challenge_method=S256")}.</p>
+        <h2 id="token">3. Swap the code for a token</h2>
+        <Endpoint method="POST" path="https://api.serika.dev/api/oauth/token" />
+        <Code lang="bash">{`curl https://api.serika.dev/api/oauth/token \\
+  -d grant_type=authorization_code \\
+  -d code=THE_CODE \\
+  -d redirect_uri=https://your.app/callback \\
+  -d client_id=YOUR_CLIENT_ID \\
+  -d client_secret=YOUR_CLIENT_SECRET`}</Code>
+        <Code lang="json">{`{
+  "access_token": "...",
+  "token_type": "Bearer",
+  "expires_in": 3600,
+  "refresh_token": "...",
+  "scope": "profile email"
+}`}</Code>
+        <p>A code works once, within 10 minutes. Access tokens last as long as {c("expires_in")} says. To get a new one, send {c("grant_type=refresh_token")} with the {c("refresh_token")}. You get a new refresh token each time and the old one stops working. They last 30 days.</p>
+        <h2 id="use">4. Use it</h2>
+        <Table caption="OAuth addresses" head={["Request", "Permission", "What it does"]} rows={[
+          ["GET /api/oauth/userinfo", "profile", "Who they are. sub is their fixed id. Other permissions add fields"],
+          ["GET /api/oauth/characters/{id}", "characters", "A character, their own private ones included"],
+          ["POST /api/oauth/chat/completions", "generations", "The same as the chat endpoint, on their plan"],
+          ["POST /api/oauth/images/generations", "generations", "One picture, on their plan"],
+          ["POST /api/oauth/revoke", "", "End a token. Send it with your client id and secret"],
+        ].map(([r, s, t]) => [<code key="r" className="font-mono text-[13px] text-sd-fg">{r}</code>, s, t])} />
+        <Code lang="bash">{`curl https://api.serika.dev/api/oauth/userinfo -H "Authorization: Bearer ACCESS_TOKEN"`}</Code>
+        <h2 id="scopes">Permissions</h2>
+        <p>Ask for as little as you can. An app never gets more than it registered for, and people see the list before they agree.</p>
+        <Table caption="OAuth permissions" head={["Permission", "What your app gets"]} rows={OAUTH_SCOPES.map((s) => [<code key="s" className="font-mono text-[13px] text-sd-fg">{s.id}</code>, s.description])} />
       </>
     ),
   },
@@ -337,7 +600,7 @@ print(len(result.data[0].embedding))`,
     description: "Work with your characters, stories, chats, personas, images and voices.",
     body: (
       <>
-        <p>Everything Claude can do through the <Link href="/docs/mcp">MCP server</Link>, your program can do with plain requests. There are {toolCount} tools, and each is one address: send the arguments as JSON, get the result as JSON.</p>
+        <p>Everything Claude can do through the <Link href="/docs/mcp">MCP server</Link>, your program can do with plain requests. For everyday work, the addresses for <Link href="/docs/characters">characters</Link> and <Link href="/docs/library">stories, chats and personas</Link> are simpler. Tools cover the rest, such as playtesting a story or trying out a character. There are {toolCount} tools, and each is one address: send the arguments as JSON, get the result as JSON.</p>
         <Endpoint method="POST" path="/tools/{name}" permission="the tool's own" />
         <CodeTabs samples={TOOL} />
         <p>The <Link href="/docs/mcp-tools">tool reference</Link> lists them all with their arguments. To see what a key may use, with a JSON Schema for each tool:</p>

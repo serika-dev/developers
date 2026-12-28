@@ -53,6 +53,11 @@
       ]
     },
     {
+      "id": "audio_generation",
+      "description": "Read text aloud and transcribe recordings",
+      "scopes": []
+    },
+    {
       "id": "character_info",
       "description": "Read characters",
       "scopes": [
@@ -65,6 +70,11 @@
       "scopes": [
         "account"
       ]
+    },
+    {
+      "id": "video_generation",
+      "description": "Make videos",
+      "scopes": []
     },
     {
       "id": "unlinked_image_generation",

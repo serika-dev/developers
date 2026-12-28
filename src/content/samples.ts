@@ -95,6 +95,44 @@ console.log(image.data[0].url);`,
 print(image.data[0].url)`,
 );
 
+export const SPEECH = samples(
+  `curl ${BASE}/audio/speech \\
+  -H "Authorization: Bearer $SERIKA_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "input": "The library closes at dawn.", "character_id": "YOUR_CHARACTER_ID" }' \\
+  --output speech.mp3`,
+  `import { writeFile } from "node:fs/promises";
+
+const speech = await serika.audio.speech.create({
+  model: "auto",
+  voice: "default", // or a voice id from /voices
+  input: "The library closes at dawn.",
+});
+await writeFile("speech.mp3", Buffer.from(await speech.arrayBuffer()));`,
+  `with serika.audio.speech.with_streaming_response.create(
+    model="auto",
+    voice="default",  # or a voice id from /voices
+    input="The library closes at dawn.",
+) as speech:
+    speech.stream_to_file("speech.mp3")`,
+);
+
+export const TRANSCRIBE = samples(
+  `curl ${BASE}/audio/transcriptions \\
+  -H "Authorization: Bearer $SERIKA_API_KEY" \\
+  -F file=@recording.mp3`,
+  `import { createReadStream } from "node:fs";
+
+const result = await serika.audio.transcriptions.create({
+  model: "auto",
+  file: createReadStream("recording.mp3"),
+});
+console.log(result.text);`,
+  `with open("recording.mp3", "rb") as recording:
+    result = serika.audio.transcriptions.create(model="auto", file=recording)
+print(result.text)`,
+);
+
 export const TOOL = samples(
   `curl ${BASE}/tools/create_character \\
   -H "Authorization: Bearer $SERIKA_API_KEY" \\
