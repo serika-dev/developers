@@ -150,8 +150,11 @@ export const DOCS: Record<string, Doc> = {
             ["Serika Lite", "2.5M", "500K", "All chat models, images"],
             ["Serika+", "8M", "1.6M", "All chat models, images"],
             ["Serika+ AI", "16M", "3.2M", "All chat models, images"],
+            ["Serika+ AI Extra", "24M", "4.8M", "All chat models, images"],
+            ["Serika+ AI Boost", "40M", "8M", "All chat models, images"],
             ["Serika+ AI Pro", "80M", "16M", "All chat models, images"],
             ["Serika+ AI Max", "160M", "32M", "All chat models, images"],
+            ["Serika+ AI Ultra", "400M", "80M", "All chat models, images"],
           ]}
         />
         <ul>
