@@ -24,6 +24,7 @@ export function PlanMeter({ plan }: { plan: Billing["plan"] }) {
     <div className="flex flex-col gap-5">
       {plan.session && <Meter label="This 5-hour window" window={plan.session} />}
       {plan.weekly && <Meter label="This week" window={plan.weekly} />}
+      {plan.credits && plan.credits.balance > 0 && <p className="text-sm"><span className="font-semibold">{compact(plan.credits.balance)} usage credits</span> <span className="text-sd-muted">for when these run out.</span></p>}
       {plan.weekly && <p className="text-[13px] text-sd-muted">{api ? `${compact(api)} of this week's usage came from the API and connected apps.` : "Nothing used through the API or connected apps this week."}</p>}
     </div>
   );

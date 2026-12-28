@@ -1832,7 +1832,7 @@
         {
           "name": "get_account",
           "title": "Your plan and usage",
-          "description": "Who is connected, their Serika plan, and how much of the 5-hour and weekly allowance is left. Check it before work that makes many images or test replies.",
+          "description": "Who is connected, their Serika plan, and how much of the 5-hour and weekly allowance is left, plus any usage credits bought on top. Check it before work that makes many images or test replies.",
           "scopes": [
             "account"
           ],

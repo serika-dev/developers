@@ -71,6 +71,7 @@ export function BillingPage() {
               <PlanMeter plan={b.plan} />
               <div className="mt-5 flex flex-wrap gap-2 border-t border-sd-line-soft pt-4">
                 <Button size="sm" variant="secondary" href={`${SITE}/premium`}>{b.plan.isPremium ? "Change plan" : "See Serika+ plans"}</Button>
+                {b.plan.credits && <Button size="sm" variant="ghost" href={b.plan.credits.buyUrl}>Buy usage credits</Button>}
                 {b.plan.resetOffer && <Button size="sm" variant="ghost" href={b.plan.resetOffer.url}>Reset now for {b.plan.resetOffer.price}</Button>}
               </div>
             </Card>
@@ -79,7 +80,7 @@ export function BillingPage() {
               {b.source === "admin" ? <p className="text-sm text-sd-muted">Staff accounts aren&apos;t billed for API requests.</p> : (
                 <fieldset className="flex flex-col gap-3">
                   <legend className="sr-only">What pays for API requests</legend>
-                  {option("plan", "Your plan", "Shares the allowance with your chats on serika.dev. Requests stop when it runs out.")}
+                  {option("plan", "Your plan", "Shares the allowance with your chats on serika.dev. When it runs out your usage credits take over; without any, requests stop.")}
                   {option("metered", "Pay-as-you-go", `${euros(b.metered.pricing.tokens * 1e6)} per million tokens, charged to your card. Your plan's allowance stays for chatting.`, !b.metered.active)}
                 </fieldset>
               )}

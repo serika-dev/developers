@@ -146,12 +146,12 @@ export const DOCS: Record<string, Doc> = {
           head={["Plan", "Per week", "Per 5 hours", "Included"]}
           rows={[
             ["Free", "10K", "5K", "Free chat models"],
-            ["Serika Mini", "1M", "200K", "All chat models, images"],
+            ["Serika Mini", "1.4M", "280K", "All chat models, images"],
             ["Serika Lite", "2.5M", "500K", "All chat models, images"],
-            ["Serika+", "8M", "1.5M", "All chat models, images"],
-            ["Serika+ AI", "20M", "4M", "All chat models, images"],
-            ["Serika+ AI Pro", "100M", "20M", "All chat models, images"],
-            ["Serika+ AI Max", "240M", "45M", "All chat models, images"],
+            ["Serika+", "8M", "1.6M", "All chat models, images"],
+            ["Serika+ AI", "16M", "3.2M", "All chat models, images"],
+            ["Serika+ AI Pro", "80M", "16M", "All chat models, images"],
+            ["Serika+ AI Max", "160M", "32M", "All chat models, images"],
           ]}
         />
         <ul>
@@ -159,10 +159,13 @@ export const DOCS: Record<string, Doc> = {
           <li><strong>Images</strong> have a fixed cost per picture, listed under <Link href="/docs/models">Models</Link>. A picture that fails costs nothing.</li>
           <li><strong>Speech</strong> costs 50 to 170 per character of text, depending on the speech model. Free speech models count like ordinary text.</li>
           <li><strong>Transcription</strong> costs about 20K per minute of audio.</li>
-          <li><strong>Videos</strong> cost the most, and need Serika+ or higher. {c("GET /videos/models")} lists the cost of a default-length clip; longer clips cost more. A failed video costs nothing.</li>
+          <li><strong>Videos</strong> cost the most, and need Serika+ or higher. The model, the length and the size decide the price: {c("size_costs")} in {c("GET /videos/models")} lists what a default-length clip costs at each size, and a clip twice as long costs twice as much. Videos count towards the week, not the 5-hour window. A failed video costs nothing.</li>
           <li><strong>Embeddings</strong> cost very little: about 170 tokens for every 10,000 tokens you embed with the default model.</li>
         </ul>
         <p>When a limit is reached you get a {c("429")} that says when it resets.</p>
+
+        <h2 id="credits">Usage credits</h2>
+        <p>Credits keep requests going when your plan&apos;s limits are reached. You buy them on <a href="https://accounts.serika.dev/premium?credits=1">accounts.serika.dev</a>: €10 adds 25M. They are only used once a limit is reached, on the site and through the API alike, and they don&apos;t expire. They don&apos;t open models or features your plan leaves out.</p>
 
         <h2 id="metered">Pay-as-you-go</h2>
         <p>With pay-as-you-go turned on, requests are charged to your card instead and leave your plan alone: €0.60 per million tokens. Images count as tokens too, at the cost listed under <Link href="/docs/models">Models</Link>.</p>
@@ -647,11 +650,12 @@ print(len(result.data[0].embedding))`,
   "billing": "plan",
   "permissions": ["text_generation", "user_info"],
   "usage": {
-    "session": { "limit": 1500000, "used": 1495, "remaining": 1498505, "percent": 0.1, "resetsAt": "2026-12-28T17:04:01.440Z" },
+    "session": { "limit": 1600000, "used": 1495, "remaining": 1598505, "percent": 0.1, "resetsAt": "2026-12-28T17:04:01.440Z" },
     "weekly": { "limit": 8000000, "used": 1495, "remaining": 7998505, "percent": 0, "resetsAt": "2026-12-29T12:03:59.362Z" }
-  }
+  },
+  "credits": 25000000
 }`}</Code>
-        <p>{c("billing")} says what pays for this key&apos;s requests: {c("plan")} or {c("metered")} (pay-as-you-go).</p>
+        <p>{c("billing")} says what pays for this key&apos;s requests: {c("plan")} or {c("metered")} (pay-as-you-go). {c("credits")} is what is left of the usage credits bought on top of the plan.</p>
       </>
     ),
   },

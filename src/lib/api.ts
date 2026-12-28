@@ -94,7 +94,7 @@ export interface Billing {
   preference: "plan" | "metered" | null;
   metered: { active: boolean; periodEnd: string | null; pricing: { tokens: number; images: number; currency: string } };
   discordLinked: boolean;
-  plan: { tier: { key: string; name: string }; isPremium: boolean; session: UsageWindow | null; weekly: UsageWindow | null; resetOffer?: { url: string; price: string } | null };
+  plan: { tier: { key: string; name: string }; isPremium: boolean; session: UsageWindow | null; weekly: UsageWindow | null; resetOffer?: { url: string; price: string } | null; credits?: { balance: number; buyUrl: string } };
 }
 export interface UsageTotals { totalRequests: number; totalTokens: number; totalImages: number; totalCost: number }
 export interface Usage { summary: UsageTotals & { planTokens: number }; byEndpoint: (UsageTotals & { _id: string })[] }
