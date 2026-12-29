@@ -162,7 +162,7 @@ export const DOCS: Record<string, Doc> = {
           <li><strong>Images</strong> have a fixed cost per picture, listed under <Link href="/docs/models">Models</Link>. A picture that fails costs nothing.</li>
           <li><strong>Speech</strong> costs 50 to 170 per character of text, depending on the speech model. Free speech models count like ordinary text.</li>
           <li><strong>Transcription</strong> costs about 20K per minute of audio.</li>
-          <li><strong>Videos</strong> cost the most, and need Serika+ or higher. The model, the length and the size decide the price: {c("size_costs")} in {c("GET /videos/models")} lists what a default-length clip costs at each size, and a clip twice as long costs twice as much. Videos count towards the week, not the 5-hour window. A failed video costs nothing.</li>
+          <li><strong>Videos</strong> cost the most, and need Serika+ AI Pro, Max or Ultra. The model, the length and the size decide the price: {c("size_costs")} in {c("GET /videos/models")} lists what a default-length clip costs at each size, and a clip twice as long costs twice as much. Videos count towards the week, not the 5-hour window. A failed video costs nothing.</li>
           <li><strong>Embeddings</strong> cost very little: about 170 tokens for every 10,000 tokens you embed with the default model.</li>
         </ul>
         <p>When a limit is reached you get a {c("429")} that says when it resets.</p>
@@ -519,7 +519,7 @@ print(len(result.data[0].embedding))`,
     description: "Make short clips from a description or a picture.",
     body: (
       <>
-        <p>Videos take minutes, so each one is a job. Start it, then check until {c("status")} is {c("DONE")} or {c("FAILED")}. They need Serika+ or higher, or pay-as-you-go, and a key with {c("video_generation")}, which is off by default.</p>
+        <p>Videos take minutes, so each one is a job. Start it, then check until {c("status")} is {c("DONE")} or {c("FAILED")}. They need Serika+ AI Pro, Max or Ultra, pay-as-you-go keys included, and a key with {c("video_generation")}, which is off by default.</p>
         <Endpoint method="POST" path="/videos" permission="video_generation" />
         <CodeTabs samples={VIDEO} />
         <Params caption="Video options" items={[
