@@ -524,10 +524,10 @@ print(len(result.data[0].embedding))`,
         <CodeTabs samples={VIDEO} />
         <Params caption="Video options" items={[
           { name: "prompt", type: "string", required: true, description: "What happens in the clip." },
-          { name: "model", type: "string", description: <>From <code>GET /videos/models</code>. Set it to be sure of the cost.</> },
+          { name: "model", type: "string", description: <>From <code>GET /videos/models</code>. Set it to be sure of the cost. Without one you get the best model that starts from what you sent: words, or a picture.</> },
           { name: "size", type: "string", description: "One of the model's sizes, such as 832x480. Anything else gives the model's first size." },
-          { name: "frames", type: "integer", description: "Length in frames, up to the model's max_frames. Divide by its fps for seconds." },
-          { name: "image_url", type: "string", description: "A picture to start from. Required for models with the mode image." },
+          { name: "frames", type: "integer", description: <>Length in frames. Divide by the model&apos;s <code>fps</code> for seconds. Models take <code>min_frames</code> to <code>max_frames</code> in steps of <code>frame_step</code>; anything between goes to the nearest.</> },
+          { name: "image_url", type: "string", description: "A picture to start from, for models with the mode image. It becomes the first frame, cropped to the size." },
           { name: "image_base64", type: "string", description: "The same, as a data URL." },
           { name: "negative_prompt", type: "string", description: "What to leave out, on models that support it." },
           { name: "seed", type: "integer", description: "Repeat a result, on models that support it." },
@@ -548,7 +548,7 @@ print(len(result.data[0].embedding))`,
         <Endpoint method="GET" path="/videos" permission="video_generation" />
         <p>Yours, newest first, with {c("page")} and {c("limit")}.</p>
         <Endpoint method="GET" path="/videos/models" permission="none" />
-        <p>The models, with their sizes, length and cost.</p>
+        <p>The models, with their sizes, lengths and cost. {c("mode")} says what they start from: {c("text")} or {c("image")}.</p>
       </>
     ),
   },
